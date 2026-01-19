@@ -21,6 +21,7 @@ import { createUserWithEmailAndPassword, sendEmailVerification } from 'firebase/
 import { FaDollarSign, FaPhoneAlt, FaUser } from "react-icons/fa";
 import { GiPadlock } from "react-icons/gi";
 import { AiFillEye, AiFillEyeInvisible } from "react-icons/ai";
+import { useUserLogs, useUserLogsData, useUserLogsTotal } from "@/app/componets/zustand/logs";
 
 
 const Settings = () => {
@@ -242,7 +243,6 @@ const Settings = () => {
                     useUserAccountName.persist.clearStorage();
 
 
-
                     useUserEmployee.setState({ userEmployee: null })
                     useUserEmployeeTotal.setState({ userEmployeeTotal: null })
                     useUserItems.setState({ userItems: null })
@@ -261,6 +261,9 @@ const Settings = () => {
                     useUserTicket.setState({ userTicket: null })
                     useUserTicketData.setState({ userTicketData: null })
                     useUserTicketTotal.setState({ userTicketTotal: null })
+                    useUserLogs.setState({ userLogs: null })
+                    useUserLogsData.setState({ userLogsData: null })
+                    useUserLogsTotal.setState({ userLogsTotal: null })
 
                     router.push('/');
                 })

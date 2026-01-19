@@ -479,7 +479,7 @@ const Dashboard = () => {
 
   const format = (val) => val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+  const [sortConfig, setSortConfig] = useState({ key: "Name", direction: "asc" });
 
   const handleSort = (key) => {
     let direction = "asc";
@@ -488,6 +488,7 @@ const Dashboard = () => {
     }
     setSortConfig({ key, direction });
   };
+
 
 
   const sortedItems = React.useMemo(() => {
@@ -537,19 +538,22 @@ const Dashboard = () => {
               </h3>
 
               <div className="grid grid-cols-2 md:grid-cols-1 gap-2 px-2 pt-2 overflow-y-auto">
-                {categories && categories.map((category, index) => (
-                  <button
-                    key={index}
-                    className={`w-full p-3 md:p-5 rounded-xl text-sm md:text-base
+                {categories &&
+                  [...categories]
+                    .sort((a, b) => a.Name.localeCompare(b.Name))
+                    .map((category, index) => (
+                      <button
+                        key={index}
+                        className={`w-full p-3 md:p-5 rounded-xl text-sm md:text-base
             ${theme === "Dark"
-                        ? "text-white border border-blue-800 hover:bg-blue-600"
-                        : "bg-blue-600 text-white hover:bg-blue-400"
-                      }`}
-                    onClick={() => selectCat(category.Name)}
-                  >
-                    {category.Name}
-                  </button>
-                ))}
+                            ? "text-white border border-blue-800 hover:bg-blue-600"
+                            : "bg-blue-600 text-white hover:bg-blue-400"
+                          }`}
+                        onClick={() => selectCat(category.Name)}
+                      >
+                        {category.Name}
+                      </button>
+                    ))}
 
                 {!categories && (
                   <div>
@@ -634,25 +638,44 @@ const Dashboard = () => {
                     const outOfStock = item.Stock == 0;
 
                     return (
+
+
                       <button
                         key={index}
                         className={`p-3 md:p-5 shadow rounded-lg text-xs md:text-sm
-            ${outOfStock
-                            ? "bg-red-600 text-white cursor-not-allowed"
-                            : theme === "Dark"
-                              ? "text-white bg-[#132962] hover:bg-blue-800"
-                              : "bg-green-600 text-white hover:bg-green-400"
-                          }`}
+    ${theme === "Dark"
+                            ? "text-white bg-[#132962] hover:bg-blue-800"
+                            : "bg-green-600 text-white hover:bg-green-400"
+                          }
+    ${outOfStock ? " cursor-not-allowed" : ""}
+  `}
                         onClick={() => !outOfStock && addToCart(item)}
-                        disabled={outOfStock}
+
                       >
                         <p>{item.Name}</p>
                         <p>Ksh {item.Price} /=</p>
-                        <p>Stock: {item.Stock}</p>
+
+                        <p className="flex items-center justify-center gap-2 text-white">
+                          Stock:
+
+                          {outOfStock ? (
+                            <span className="px-2 py-0.5 text-xs bg-red-600 rounded-full">
+                              {item.Stock}
+                            </span>
+                          ) : (
+                            <span className="">
+                              {item.Stock}
+                            </span>
+                          )}
+                        </p>
+
                       </button>
+
                     );
                   })}
                 </div>
+
+
               )}
 
 
@@ -1105,7 +1128,7 @@ const Dashboard = () => {
                 />
               </div>
               <div className="border-t border-black mb-2"></div>
-         
+
             </div>
             <div className="text-xs text-center font-semibold">
               <p >Thank You......Come Again.</p>

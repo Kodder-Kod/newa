@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo  } from "react";
+import { useState, useMemo } from "react";
 import items from "@/app/data/items"
 import { TbXboxX } from "react-icons/tb";
 import { TiTick } from "react-icons/ti";
@@ -24,7 +24,7 @@ import {
 } from "chart.js";
 import { useUserCart } from "@/app/componets/zustand/cart";
 import { useUserEmployee, useUserEmployeeTotal } from "@/app/componets/zustand/employees";
-import { useUserID } from "@/app/componets/zustand/profile";
+import { useUserAccountName, useUserID, useUserName } from "@/app/componets/zustand/profile";
 import { useUserTheme } from "@/app/componets/zustand/theme";
 import { useUserCategoriesTotal } from "@/app/componets/zustand/categories";
 import { useUserItemsTotal } from "@/app/componets/zustand/items";
@@ -41,6 +41,12 @@ ChartJS.register(
     BarElement
 );
 import { FaCashRegister, FaShoppingCart, FaBoxOpen, FaChartLine } from "react-icons/fa";
+import { FiCalendar, FiBarChart2, FiLock, FiTrendingUp } from "react-icons/fi";
+import { MdOutlineInsights } from "react-icons/md";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import * as XLSX from "xlsx";
+import { useUserLogs } from "@/app/componets/zustand/logs";
 
 
 const Reports = () => {
@@ -51,19 +57,23 @@ const Reports = () => {
     const itemsTotal = useUserItemsTotal((state) => state.userItemsTotal)
     const cart = useUserCart((state) => state.userCart)
     const theme = useUserTheme((state) => state.userTheme)
+    const userAccountName = useUserAccountName((state) => state.userAccountName)
+    const bizName = useUserName((state) => state.userName)
+    const logsData = useUserLogs((state) => state.userLogs)
+    //   const logsData = useUserLogsTotal((state) => state.userLogsTotal)
+    // const logsData = useUserLogsData((state) => state.userLogsData)
 
     const [filteredCart, setFilteredCart] = useState()
 
 
+    const [filteredLogs, setFilteredLogs] = useState()
+
     //// Sales labels
     const [totalSales, setTotalSales] = useState(null)
-
-
 
     //// Auto Modals
     const [cartModal, setCartModal] = useState(false);
     const [timeModal, setTimeModal] = useState(false);
-
 
     const cartModalFun = () => {
         setCartModal(true);
@@ -75,7 +85,6 @@ const Reports = () => {
         setTimeout(() => setTimeModal(false), 1500);
     };
 
-
     /////Date modal 
     const [dateModal, setDateModal] = useState(false)
 
@@ -84,7 +93,6 @@ const Reports = () => {
         setDateModal(false)
     }
     const DateModalFunBtn = () => setDateModal(true)
-
 
     const [activeTab, setActiveTab] = useState("day");
     const [selectedDate, setSelectedDate] = useState("");
@@ -347,7 +355,6 @@ const Reports = () => {
         };
     };
 
-
     //// Report function control 
     const handleFilter = () => {
 
@@ -398,7 +405,7 @@ const Reports = () => {
                 // Total sales for overview
                 setTotalSales(analyticsData.totalSalesLocal);
 
-                console.log("Sales Over Time:", dataSalesOverTime);
+
 
                 setDateModal(false);
             } else {
@@ -410,14 +417,13 @@ const Reports = () => {
         } else {
             setDateModal(false);
             cartModalFun()
-            console.log("no data in tye report page")
+
         }
 
         // Close the modal
     };
 
     /// Overview stats 
-
     const reportData = [
         {
             label: 'Total Sales',
@@ -451,72 +457,555 @@ const Reports = () => {
         },
     ];
 
-    // Print the items table
-    const handlePrint = () => {
-        window.print();
-    };
-
-    // Download the items as a CSV file
-    const handleDownload = () => {
-        const csvContent =
-            "data:text/csv;charset=utf-8," +
-            items
-                .map((item) => `${item.name},${item.category},${item.stock}`)
-                .join("\n");
-
-        const encodedUri = encodeURI(csvContent);
-        const link = document.createElement("a");
-        link.setAttribute("href", encodedUri);
-        link.setAttribute("download", "items.csv");
-        document.body.appendChild(link); // Required for FF
-        link.click();
-        document.body.removeChild(link);
-    };
-
-
     const [activeGraph, setActiveGraph] = useState("time"); // "time" or "hour"
     const [activeView, setActiveView] = useState("pie"); // "pie" or "table"
-
 
     const [open, setOpen] = useState(false);
     const [openEmp, setOpenEmp] = useState(false);
     const [openCat, setOpenCat] = useState(false);
     const [openItem, setOpenItem] = useState(false);
+    const [openLog, setOpenLog] = useState(false);
 
     const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
 
-  // Sorting function
-  const sortedItems = useMemo(() => {
-    if (!sortConfig.key) return itemSalesArray;
+    // Sorting function
+    const sortedItems = useMemo(() => {
+        if (!sortConfig.key) return itemSalesArray;
 
-    return [...itemSalesArray].sort((a, b) => {
-      let aValue = a[sortConfig.key];
-      let bValue = b[sortConfig.key];
+        return [...itemSalesArray].sort((a, b) => {
+            let aValue = a[sortConfig.key];
+            let bValue = b[sortConfig.key];
 
-      // Handle strings case-insensitively
-      if (typeof aValue === "string") aValue = aValue.toLowerCase();
-      if (typeof bValue === "string") bValue = bValue.toLowerCase();
+            // Handle strings case-insensitively
+            if (typeof aValue === "string") aValue = aValue.toLowerCase();
+            if (typeof bValue === "string") bValue = bValue.toLowerCase();
 
-      if (aValue < bValue) return sortConfig.direction === "asc" ? -1 : 1;
-      if (aValue > bValue) return sortConfig.direction === "asc" ? 1 : -1;
-      return 0;
-    });
-  }, [itemSalesArray, sortConfig]);
+            if (aValue < bValue) return sortConfig.direction === "asc" ? -1 : 1;
+            if (aValue > bValue) return sortConfig.direction === "asc" ? 1 : -1;
+            return 0;
+        });
+    }, [itemSalesArray, sortConfig]);
 
-  const handleSort = (key) => {
-    let direction = "asc";
-    if (sortConfig.key === key && sortConfig.direction === "asc") {
-      direction = "desc";
+    const handleSort = (key) => {
+        let direction = "asc";
+        if (sortConfig.key === key && sortConfig.direction === "asc") {
+            direction = "desc";
+        }
+        setSortConfig({ key, direction });
+    };
+
+    const downloadXLSX = (sheetName, headers, rows, fileName, meta = []) => {
+        const wsData = [
+            ...meta,
+            headers,
+            ...rows
+        ];
+
+        const worksheet = XLSX.utils.aoa_to_sheet(wsData);
+        const workbook = XLSX.utils.book_new();
+
+        XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
+        XLSX.writeFile(workbook, `${fileName}.xlsx`);
+    };
+
+    const downloadPDF = (title, headers, rows, fileName, meta = []) => {
+        const doc = new jsPDF();
+        let y = 15;
+
+        // 🔹 Styled Report Title
+        doc.setFontSize(16);
+        doc.setFont("helvetica", "bold");
+        doc.text(title, 14, y);
+
+        // 🔹 Divider
+        y += 5;
+        doc.setLineWidth(0.5);
+        doc.line(14, y, 196, y);
+
+        // 🔹 Meta Details
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "normal");
+
+        meta.forEach((m) => {
+            y += 6;
+            doc.text(m, 14, y);
+        });
+
+        // 🔹 Table
+        autoTable(doc, {
+            startY: y + 6,
+            head: [headers],
+            body: rows,
+            styles: { fontSize: 8 },
+            headStyles: { fillColor: [41, 128, 185], textColor: 255 }
+        });
+
+        doc.save(`${fileName}.pdf`);
+    };
+
+
+    // XLSX Download for Sales
+    const downloadSalesExcel = () => {
+        if (!dataSalesOverTime || !dataSalesPerHour) return;
+
+        const isTime = activeGraph === "time";
+        const data = isTime ? dataSalesOverTime : dataSalesPerHour;
+
+        const headers = ["Label", "Sales"];
+        const rows = data.labels.map((label, i) => [
+            label,
+            data.datasets[0].data[i]
+        ]);
+
+        const today = new Date();
+        const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
+        const formattedTime = today.toLocaleTimeString();
+
+        const meta = [
+            [`${isTime ? "SALES OVER TIME REPORT" : "SALES PER HOUR REPORT"} - ${formattedDate}`],
+            [`Business Name: ${bizName}`],
+            [`Generated On: ${formattedDate} at ${formattedTime}`],
+            [`Generated By: ${userAccountName}`],
+            []
+        ];
+
+        const wsData = [...meta, headers, ...rows];
+        const worksheet = XLSX.utils.aoa_to_sheet(wsData);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Sales");
+
+        const fileName = `${isTime ? "sales_over_time" : "sales_per_hour"}_${formattedDate.replace(/\//g, "-")}`;
+        XLSX.writeFile(workbook, `${fileName}.xlsx`);
+    };
+
+    // PDF Download for Sales
+    const downloadSalesPDF = () => {
+        if (!dataSalesOverTime || !dataSalesPerHour) return;
+
+        const isTime = activeGraph === "time";
+        const data = isTime ? dataSalesOverTime : dataSalesPerHour;
+
+        const headers = ["Label", "Sales"];
+        const rows = data.labels.map((label, i) => [
+            label,
+            data.datasets[0].data[i]
+        ]);
+
+        const today = new Date();
+        const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
+        const formattedTime = today.toLocaleTimeString();
+
+        const title = `${isTime ? "SALES OVER TIME REPORT" : "SALES PER HOUR REPORT"} - ${formattedDate}`;
+        const meta = [
+            `Business Name: ${bizName}`,
+            `Generated On: ${formattedDate} at ${formattedTime}`,
+            `Generated By: ${userAccountName}`
+        ];
+
+        const fileName = `${isTime ? "sales_over_time" : "sales_per_hour"}_${formattedDate.replace(/\//g, "-")}`;
+        downloadPDF(title, headers, rows, fileName, meta);
+    };
+
+    // Employee Downloads
+    const downloadEmployeeExcel = () => {
+        const today = new Date();
+        const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
+        const formattedTime = today.toLocaleTimeString();
+
+        const meta = [
+            [`${activeView === "pie" ? "EMPLOYEE SALES REPORT" : "EMPLOYEE PERFORMANCE REPORT"} - ${formattedDate}`],
+            [`Business Name: ${bizName}`],
+            [`Generated On: ${formattedDate} at ${formattedTime}`],
+            [`Generated By: ${userAccountName}`],
+            []
+        ];
+
+        if (activeView === "pie") {
+            const headers = ["Employee", "Sales"];
+            const rows = dataEmployeeSales.labels.map((label, i) => [
+                label,
+                dataEmployeeSales.datasets[0].data[i]
+            ]);
+
+            const fileName = `employee_sales_${formattedDate.replace(/\//g, "-")}`;
+            downloadXLSX("Employee Sales", headers, rows, fileName, meta);
+        } else {
+            const headers = ["Cashier", "Transactions", "Avg Sale (KES)"];
+            const rows = Object.keys(employeeTransactions).map(emp => [
+                emp,
+                employeeTransactions[emp],
+                employeeAvgSale[emp]?.toFixed(2)
+            ]);
+
+            const fileName = `employee_performance_${formattedDate.replace(/\//g, "-")}`;
+            downloadXLSX("Performance", headers, rows, fileName, meta);
+        }
+    };
+
+    const downloadEmployeePDF = () => {
+        const isPie = activeView === "pie";
+
+        const headers = isPie
+            ? ["Employee", "Sales"]
+            : ["Cashier", "Transactions", "Avg Sale (KES)"];
+
+        const rows = isPie
+            ? dataEmployeeSales.labels.map((l, i) => [
+                l,
+                dataEmployeeSales.datasets[0].data[i]
+            ])
+            : Object.keys(employeeTransactions).map(emp => [
+                emp,
+                employeeTransactions[emp],
+                employeeAvgSale[emp]?.toFixed(2)
+            ]);
+
+        const today = new Date();
+        const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
+        const formattedTime = today.toLocaleTimeString();
+
+        const title = `${isPie ? "EMPLOYEE SALES REPORT" : "EMPLOYEE PERFORMANCE REPORT"} - ${formattedDate}`;
+        const meta = [
+            `Business Name: ${bizName}`,
+            `Generated On: ${formattedDate} at ${formattedTime}`,
+            `Generated By: ${userAccountName}`
+        ];
+
+        const fileName = `${isPie ? "employee_sales" : "employee_performance"}_${formattedDate.replace(/\//g, "-")}`;
+        downloadPDF(title, headers, rows, fileName, meta);
+    };
+
+    // Categories Downloads
+    const downloadCategoriesExcel = () => {
+        const today = new Date();
+        const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
+        const formattedTime = today.toLocaleTimeString();
+
+        const headers = ["Category", "Sales"];
+        const rows = dataCategories.labels.map((l, i) => [
+            l,
+            dataCategories.datasets[0].data[i]
+        ]);
+
+        const meta = [
+            [`SALES BY CATEGORIES REPORT - ${formattedDate}`],
+            [`Business Name: ${bizName}`],
+            [`Generated On: ${formattedDate} at ${formattedTime}`], // ✅ fixed
+            [`Generated By: ${userAccountName}`],                   // ✅ fixed
+            []
+        ];
+
+        const wsData = [...meta, headers, ...rows];
+        const worksheet = XLSX.utils.aoa_to_sheet(wsData);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Categories");
+
+        const fileName = `sales_by_categories_${formattedDate.replace(/\//g, "-")}`;
+        XLSX.writeFile(workbook, `${fileName}.xlsx`);
+    };
+
+    const downloadCategoriesPDF = () => {
+        const today = new Date();
+        const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
+        const formattedTime = today.toLocaleTimeString();
+
+        const headers = ["Category", "Sales"];
+        const rows = dataCategories.labels.map((l, i) => [
+            l,
+            dataCategories.datasets[0].data[i]
+        ]);
+
+        const title = `SALES BY CATEGORIES REPORT - ${formattedDate}`;
+        const meta = [
+            `Business Name: ${bizName}`,
+            `Generated On: ${formattedDate} at ${formattedTime}`,
+            `Generated By: ${userAccountName}`
+        ];
+
+        const fileName = `sales_by_categories_${formattedDate.replace(/\//g, "-")}`;
+        downloadPDF(title, headers, rows, fileName, meta);
+    };
+
+    // Items Downloads
+    const downloadItemsExcel = () => {
+        const today = new Date();
+        const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
+        const formattedTime = today.toLocaleTimeString();
+
+        const headers = ["#", "Item", "Quantity", "Sales (KES)"];
+        const rows = sortedItems.map((item, i) => [
+            i + 1,
+            item.name,
+            item.stock,
+            item.totalSales.toFixed(2)
+        ]);
+
+        // Add total row
+        rows.push([]);
+        rows.push(["", "", "TOTAL", totalSales.toFixed(2)]);
+
+        const meta = [
+            [`ITEMS SALES REPORT - ${formattedDate}`],
+            [`Business Name: ${bizName}`],
+            [`Generated On: ${formattedDate} at ${formattedTime}`],
+            [`Generated By: ${userAccountName} `],
+            []
+        ];
+
+        const wsData = [...meta, headers, ...rows];
+        const worksheet = XLSX.utils.aoa_to_sheet(wsData);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Items");
+
+        const fileName = `items_sales_${formattedDate.replace(/\//g, "-")}`;
+        XLSX.writeFile(workbook, `${fileName}.xlsx`);
+    };
+
+    const downloadItemsPDF = () => {
+        const today = new Date();
+        const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
+        const formattedTime = today.toLocaleTimeString();
+
+        const headers = ["#", "Item", "Quantity", "Sales (KES)"];
+        const rows = sortedItems.map((item, i) => [
+            i + 1,
+            item.name,
+            item.stock,
+            item.totalSales.toFixed(2)
+        ]);
+
+        // Add total row
+        rows.push(["", "", "TOTAL", totalSales.toFixed(2)]);
+
+        const title = `ITEMS SALES REPORT - ${formattedDate}`;
+        const meta = [
+            `Business Name: ${bizName}`,
+            `Generated On: ${formattedDate} at ${formattedTime}`,
+            `Generated By: ${userAccountName}`
+        ];
+
+        const fileName = `items_sales_${formattedDate.replace(/\//g, "-")}`;
+        downloadPDF(title, headers, rows, fileName, meta);
+    };
+
+
+
+
+    const logs = Object.values(logsData);
+
+    /* ===================== FILTER HANDLER ===================== */
+
+    const handleLogsFilter = () => {
+        console.log("logs", logs);
+
+        let filtered = [];
+
+        switch (activeTab) {
+            case "day":
+                filtered = filterLogsByDay(logs, selectedDate);
+                break;
+            case "week":
+                filtered = filterLogsByWeek(logs, selectedWeek);
+                break;
+            case "month":
+                filtered = filterLogsByMonth(logs, selectedYear, selectedMonth);
+                break;
+            case "year":
+                filtered = filterLogsByYear(logs, selectedYear);
+                break;
+            default:
+                filtered = logs;
+        }
+
+        setFilteredLogs(filtered);
+        setDateModal(false);
+
+        console.log("filtered logs", filtered);
+    };
+
+    /* ===================== DAY ===================== */
+
+    const filterLogsByDay = (logs, selectedDate) => {
+        const startOfDay = new Date(selectedDate).setHours(0, 0, 0, 0);
+        const endOfDay = new Date(selectedDate).setHours(23, 59, 59, 999);
+
+        return logs.filter(log =>
+            log.timestamp >= startOfDay && log.timestamp <= endOfDay
+        );
+    };
+
+    /* ===================== WEEK (ISO) ===================== */
+
+    const filterLogsByWeek = (logs, selectedWeek) => {
+        const [year, week] = selectedWeek.split("-W").map(Number);
+
+        const firstDayOfYear = new Date(Date.UTC(year, 0, 1));
+        const dayOfWeek = firstDayOfYear.getUTCDay();
+
+        const firstISOWeekStart = new Date(
+            Date.UTC(
+                year,
+                0,
+                1 + (dayOfWeek <= 4 ? -dayOfWeek + 1 : 8 - dayOfWeek)
+            )
+        );
+
+        const startOfWeek = new Date(
+            firstISOWeekStart.getTime() + (week - 1) * 7 * 24 * 60 * 60 * 1000
+        );
+        const endOfWeek = new Date(
+            startOfWeek.getTime() + 6 * 24 * 60 * 60 * 1000
+        );
+
+        startOfWeek.setUTCHours(0, 0, 0, 0);
+        endOfWeek.setUTCHours(23, 59, 59, 999);
+
+        return logs.filter(log =>
+            log.timestamp >= startOfWeek.getTime() &&
+            log.timestamp <= endOfWeek.getTime()
+        );
+    };
+
+    /* ===================== MONTH ===================== */
+
+    const filterLogsByMonth = (logs, selectedYear, selectedMonth) => {
+        const month = parseInt(selectedMonth.split("-")[1], 10);
+
+        const startOfMonth = new Date(selectedYear, month - 1, 1).getTime();
+        const endOfMonth = new Date(
+            selectedYear,
+            month,
+            0,
+            23,
+            59,
+            59,
+            999
+        ).getTime();
+
+        return logs.filter(log =>
+            log.timestamp >= startOfMonth && log.timestamp <= endOfMonth
+        );
+    };
+
+    /* ===================== YEAR ===================== */
+
+    const filterLogsByYear = (logs, selectedYear) => {
+        const startOfYear = new Date(selectedYear, 0, 1).getTime();
+        const endOfYear = new Date(
+            selectedYear,
+            11,
+            31,
+            23,
+            59,
+            59,
+            999
+        ).getTime();
+
+        return logs.filter(log =>
+            log.timestamp >= startOfYear && log.timestamp <= endOfYear
+        );
+    };
+
+    /* ===================== LOGS: EXCEL ===================== */
+
+    const downloadLogsExcel = () => {
+        const today = new Date();
+        const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
+        const formattedTime = today.toLocaleTimeString();
+
+        const sourceLogs = filteredLogs.length ? filteredLogs : logs;
+
+        if (!sourceLogs.length) {
+            alert("No logs to download");
+            return;
+        }
+
+        const headers = ["#", "User", "Item Name", "Action Type", "Details", "Date & Time"];
+
+        const rows = sourceLogs.map((log, i) => [
+            i + 1,
+            log.deletedBy || log.editedBy || "-",
+             log.itemName || "-",
+            log.type?.toUpperCase() || "-",
+            log.changes ? log.changes.join("; ") : "-",
+            new Date(log.timestamp).toLocaleString()
+        ]);
+
+        const meta = [
+            [`SYSTEM ACTIVITY LOGS REPORT - ${formattedDate}`],
+            [`Business Name: ${bizName}`],
+            [`Generated On: ${formattedDate} at ${formattedTime}`],
+            [`Generated By: ${userAccountName}`],
+            []
+        ];
+
+        const wsData = [...meta, headers, ...rows];
+        const worksheet = XLSX.utils.aoa_to_sheet(wsData);
+        const workbook = XLSX.utils.book_new();
+
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Logs");
+
+        const fileName = `system_logs_${formattedDate.replace(/\//g, "-")}`;
+        XLSX.writeFile(workbook, `${fileName}.xlsx`);
+    };
+
+    /* ===================== LOGS: PDF ===================== */
+
+const downloadLogsPDF = () => {
+    const today = new Date();
+    const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
+    const formattedTime = today.toLocaleTimeString();
+
+    // Use filtered logs if available
+    const sourceLogs = filteredLogs.length ? filteredLogs : logs;
+
+    if (!sourceLogs.length) {
+        alert("No logs to download");
+        return;
     }
-    setSortConfig({ key, direction });
-  };
+
+    // Headers for the PDF
+    const headers = ["#",  "User", "Action", "Item", "Details", "Date & Time"];
+
+    // Map each log to a row
+  const rows = sourceLogs.map((log, i) => {
+    let itemName = log.itemId;
+    const item = sortedItems.find(it => it.id === log.itemId);
+    if (item) itemName = item.name;
+
+    // 1. Ensure details is a single string without hidden line breaks
+    const details = log.changes ? log.changes.join(" | ") : "-";
+
+    // 2. Ensure the returned array has exactly 6 elements to match your headers
+    return [
+        (i + 1).toString(),                   // #
+                             // Item
+        (log.deletedBy || log.editedBy || "-"),
+       (log.type?.toUpperCase() || "-"),      // Action
+        itemName,  
+        details,                              // Details
+        new Date(log.timestamp).toLocaleString() // Date & Time
+    ];
+});
+    const title = `SYSTEM ACTIVITY LOGS REPORT - ${formattedDate}`;
+    const meta = [
+        `Business Name: ${bizName}`,
+        `Generated On: ${formattedDate} at ${formattedTime}`,
+        `Generated By: ${userAccountName}`
+    ];
+
+    const fileName = `system_logs_${formattedDate.replace(/\//g, "-")}`;
+
+    downloadPDF(title, headers, rows, fileName, meta);
+};
+
 
 
     return (
+
         <div className="rounded">
 
-            <section className={` p-4  max-w-7xl mx-auto rounded-xl
-
+            <section className={`p-4  max-w-7xl mx-auto rounded-xl 
                ${theme === "Dark"
                     ? "text-white  "
                     : "bg-gray-200 text-black "
@@ -524,8 +1013,28 @@ const Reports = () => {
             >
                 {/* Summary Cards */}
 
-                <h3 className="text-lg font-bold mb-4  ">
-                    Summary Reports</h3>
+                <div className="flex justify-start mb-6">
+
+                    <h3 className="text-lg font-bold text-left">
+                        Summary Reports
+                    </h3>
+
+                    <button
+                        onClick={DateModalFunBtn}
+                        className={`py-2 px-4 rounded-lg mx-10 text-sm
+    ${theme === "Dark"
+                                ? "bg-blue-800 text-white hover:bg-blue-600"
+                                : "bg-blue-600 text-white hover:bg-blue-800"
+                            }`}
+                    >
+                        Choose Date / Time
+                    </button>
+                    <div>
+
+                    </div>
+                </div>
+
+
                 <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4 mb-4 ">
                     {reportData.map(({ label, value, icon, iconColor }) => (
                         <div key={label} className={` shadow p-5 rounded-xl flex items-center 
@@ -549,18 +1058,6 @@ const Reports = () => {
                         </div>
                     ))}
                 </div>
-
-                <button
-                    onClick={DateModalFunBtn}
-                    className={` py-2 px-4 rounded  m-2
-                    ${theme === "Dark"
-                            ? " bg-blue-800 text-white hover:bg-blue-600"
-                            : " bg-blue-600 text-white hover:bg-blue-800"
-                        }`
-                    }
-                >
-                    Choose Time
-                </button>
 
 
                 {/* Sales Over Time */}
@@ -599,25 +1096,25 @@ const Reports = () => {
 
                                 {open && (
                                     <div
-                                        className={`absolute mt-1 w-32 rounded-lg shadow z-10 ${theme === "Dark"
-                                            ? "bg-slate-800 text-white"
-                                            : "bg-white text-black"
+                                        className={`absolute mt-1 w-32 rounded-lg shadow z-10 ${theme === "Dark" ? "bg-slate-800 text-white" : "bg-white text-black"
                                             }`}
                                     >
+                                        {/* Excel Button */}
                                         <button
                                             onClick={() => {
-
-                                                setOpen(false);
+                                                downloadSalesExcel(); // CALL Excel function
+                                                setOpen(false);       // Close dropdown
                                             }}
                                             className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
                                         >
                                             Excel (.xlsx)
                                         </button>
 
+                                        {/* PDF Button */}
                                         <button
                                             onClick={() => {
-
-                                                setOpen(false);
+                                                downloadSalesPDF();   // CALL PDF function
+                                                setOpen(false);       // Close dropdown
                                             }}
                                             className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
                                         >
@@ -655,14 +1152,22 @@ const Reports = () => {
                         <div className="flex justify-between mb-4">
                             <div className="flex gap-2">
                                 <button
-                                    onClick={() => setActiveView("pie")}
+                                    onClick={() => {
+                                        setActiveView("pie");
+
+                                    }
+                                    }
                                     className={`px-4 py-2 rounded-lg font-semibold ${activeView === "pie" ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-700"
                                         }`}
                                 >
                                     Employee Sales
                                 </button>
                                 <button
-                                    onClick={() => setActiveView("table")}
+                                    onClick={() => {
+                                        setActiveView("table");
+
+                                    }
+                                    }
                                     className={`px-4 py-2 rounded-lg font-semibold ${activeView === "table" ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-700"
                                         }`}
                                 >
@@ -693,6 +1198,7 @@ const Reports = () => {
                                         onClick={() => {
 
                                             setOpenEmp(false);
+                                            downloadEmployeeExcel();
                                         }}
                                         className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
                                     >
@@ -703,6 +1209,7 @@ const Reports = () => {
                                         onClick={() => {
 
                                             setOpenEmp(false);
+                                            downloadEmployeePDF();
                                         }}
                                         className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
                                     >
@@ -763,16 +1270,14 @@ const Reports = () => {
                                 {/* Right side: toggle + download */}
                                 <div className="flex items-center gap-2">
 
-                                    {/* Toggle Buttons */}
-
 
                                     {/* Download Button */}
                                     <div className="relative">
                                         <button
                                             onClick={() => setOpenCat((prev) => !prev)}
                                             className={`text-sm px-4 sm:py-2 py-1 rounded-lg ${theme === "Dark"
-                                                    ? "text-white bg-blue-800 hover:bg-blue-600"
-                                                    : "bg-blue-600 text-white hover:bg-blue-800"
+                                                ? "text-white bg-blue-800 hover:bg-blue-600"
+                                                : "bg-blue-600 text-white hover:bg-blue-800"
                                                 }`}
                                         >
                                             Download ▾
@@ -784,13 +1289,19 @@ const Reports = () => {
                                                     }`}
                                             >
                                                 <button
-                                                    onClick={() => setOpenCat(false)}
+                                                    onClick={() => {
+                                                        setOpenCat(false);
+                                                        downloadCategoriesExcel();
+                                                    }}
                                                     className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
                                                 >
                                                     Excel (.xlsx)
                                                 </button>
                                                 <button
-                                                    onClick={() => setOpenCat(false)}
+                                                    onClick={() => {
+                                                        setOpenCat(false);
+                                                        downloadCategoriesPDF();
+                                                    }}
                                                     className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
                                                 >
                                                     PDF (.pdf)
@@ -798,6 +1309,8 @@ const Reports = () => {
                                             </div>
                                         )}
                                     </div>
+
+
                                 </div>
                             </h3>
                         </div>
@@ -835,8 +1348,8 @@ const Reports = () => {
                                     >
                                         <button
                                             onClick={() => {
-
                                                 setOpenItem(false);
+                                                downloadItemsExcel();
                                             }}
                                             className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
                                         >
@@ -845,8 +1358,8 @@ const Reports = () => {
 
                                         <button
                                             onClick={() => {
-
                                                 setOpenItem(false);
+                                                downloadItemsPDF();
                                             }}
                                             className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
                                         >
@@ -857,61 +1370,176 @@ const Reports = () => {
                             </div>
 
                         </div>
- <div className="overflow-x-auto">
-      <table className="w-full border-collapse">
-        <thead className={`${theme === "Dark" ? "bg-blue-800" : "bg-blue-600 text-white"}`}>
-          <tr>
-            <th
-              className={`border px-4 py-1 text-md ${theme === "Dark" ? "border-blue-800" : "border-gray-300"}`}
-            >
-              #
-            </th>
-            <th
-              className={`border px-2 py-1 text-md cursor-pointer ${theme === "Dark" ? "border-blue-800" : "border-gray-300"}`}
-              onClick={() => handleSort("name")}
-            >
-              Item {sortConfig.key === "name" && (sortConfig.direction === "asc" ? "↑" : "↓")}
-            </th>
-            <th
-              className={`border px-2 py-1 text-md cursor-pointer ${theme === "Dark" ? "border-blue-800" : "border-gray-300"}`}
-              onClick={() => handleSort("stock")}
-            >
-              Quantity {sortConfig.key === "stock" && (sortConfig.direction === "asc" ? "↑" : "↓")}
-            </th>
-            <th
-              className={`border px-2 py-1 text-md cursor-pointer ${theme === "Dark" ? "border-blue-800" : "border-gray-300"}`}
-              onClick={() => handleSort("totalSales")}
-            >
-              Sales (KES) {sortConfig.key === "totalSales" && (sortConfig.direction === "asc" ? "↑" : "↓")}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {sortedItems.map((item, index) => (
-            <tr
-              key={index}
-              className={`text-sm ${theme === "Dark" ? "hover:bg-blue-100 hover:text-black" : "bg-white border hover:bg-blue-100"}`}
-            >
-              <td className={`px-4 text-center py-2 ${theme === "Dark" ? "border-blue-800" : "border-gray-300 border"}`}>{index + 1}</td>
-              <td className={`p-2 text-center text-sm ${theme === "Dark" ? "border-blue-800" : "border-gray-300 border"}`}>
-                {item.name || "N/A"}
-              </td>
-              <td className={`p-2 text-center text-sm ${theme === "Dark" ? "border-blue-800" : "border-gray-300 border"}`}>
-                {item.stock || 0}
-              </td>
-              <td className={`p-2 text-center text-sm ${theme === "Dark" ? "border-blue-800" : "border-gray-300 border"}`}>
-                {(item.totalSales || 0).toFixed(2)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+                        <div className="overflow-x-auto">
+                            <table className="w-full border-collapse">
+                                <thead className={`${theme === "Dark" ? "bg-blue-800" : "bg-blue-600 text-white"}`}>
+                                    <tr>
+                                        <th
+                                            className={`border px-4 py-1 text-md ${theme === "Dark" ? "border-blue-800" : "border-gray-300"}`}
+                                        >
+                                            #
+                                        </th>
+                                        <th
+                                            className={`border px-2 py-1 text-md cursor-pointer ${theme === "Dark" ? "border-blue-800" : "border-gray-300"}`}
+                                            onClick={() => handleSort("name")}
+                                        >
+                                            Item {sortConfig.key === "name" && (sortConfig.direction === "asc" ? "↑" : "↓")}
+                                        </th>
+                                        <th
+                                            className={`border px-2 py-1 text-md cursor-pointer ${theme === "Dark" ? "border-blue-800" : "border-gray-300"}`}
+                                            onClick={() => handleSort("stock")}
+                                        >
+                                            Quantity {sortConfig.key === "stock" && (sortConfig.direction === "asc" ? "↑" : "↓")}
+                                        </th>
+                                        <th
+                                            className={`border px-2 py-1 text-md cursor-pointer ${theme === "Dark" ? "border-blue-800" : "border-gray-300"}`}
+                                            onClick={() => handleSort("totalSales")}
+                                        >
+                                            Sales (KES) {sortConfig.key === "totalSales" && (sortConfig.direction === "asc" ? "↑" : "↓")}
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {sortedItems.map((item, index) => (
+                                        <tr
+                                            key={index}
+                                            className={`text-sm ${theme === "Dark" ? "hover:bg-blue-100 hover:text-black" : "bg-white border hover:bg-blue-100"}`}
+                                        >
+                                            <td className={`px-4 text-center py-2 ${theme === "Dark" ? "border-blue-800" : "border-gray-300 border"}`}>{index + 1}</td>
+                                            <td className={`p-2 text-center text-sm ${theme === "Dark" ? "border-blue-800" : "border-gray-300 border"}`}>
+                                                {item.name || "N/A"}
+                                            </td>
+                                            <td className={`p-2 text-center text-sm ${theme === "Dark" ? "border-blue-800" : "border-gray-300 border"}`}>
+                                                {item.stock || 0}
+                                            </td>
+                                            <td className={`p-2 text-center text-sm ${theme === "Dark" ? "border-blue-800" : "border-gray-300 border"}`}>
+                                                {(item.totalSales || 0).toFixed(2)}
+                                            </td>
+                                        </tr>
+                                    ))}
+
+
+                                </tbody>
+
+                            </table>
+                            <p
+                                className={`mt-4 pt-2 text-base font-medium text-right border-t
+    ${theme === "Dark"
+                                        ? "text-gray-200 border-gray-700"
+                                        : "text-gray-800 border-gray-300"
+                                    }`}
+                            >
+                                Total Sales: <span className="font-semibold text-lg">KES {totalSales?.toLocaleString() || 0}</span>
+                            </p>
+
+
+
+                        </div>
 
                     </div>
                 </div>
-            </section>
 
+
+                {/* Activity Logs Section */}
+                <div className={`shadow p-4 rounded-xl h-96 ${theme === "Dark" ? "bg-[#132962]" : "bg-white"} flex flex-col`}>
+
+                    <div className="flex items-center justify-between mb-4">
+                        {/* Title */}
+                        <h3 className="text-md font-bold mb-0">Inventory Activity Logs</h3>
+
+                        {/* Download Button */}
+                        <div className="relative">
+                            <button
+                                onClick={() => setOpenLog((prev) => !prev)}
+                                className={`text-sm px-4 py-1 sm:py-2 rounded-lg ${theme === "Dark"
+                                    ? "text-white bg-blue-800 hover:bg-blue-600"
+                                    : "bg-blue-600 text-white hover:bg-blue-800"
+                                    }`}
+                            >
+                                Download ▾
+                            </button>
+
+                            {openLog && (
+                                <div
+                                    className={`absolute right-0 mt-1 w-32 rounded-lg shadow z-10 ${theme === "Dark" ? "bg-slate-800 text-white" : "bg-white text-black"}`}
+                                >
+                                    <button
+                                        onClick={() => {
+                                            setOpenLog(false);
+                                            downloadLogsExcel();
+                                        }}
+                                        className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
+                                    >
+                                        Excel (.xlsx)
+                                    </button>
+                                    <button
+                                        onClick={() => {
+                                            setOpenLog(false);
+                                            downloadLogsPDF();
+                                        }}
+                                        className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
+                                    >
+                                        PDF (.pdf)
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Table Wrapper for scroll */}
+                    <div className="flex-1 overflow-auto">
+                        <div className="overflow-x-auto">
+                            <table className="w-full table-auto min-w-[600px] border-collapse">
+                                <thead className={`${theme === "Dark" ? "bg-blue-800 text-white" : "bg-blue-600 text-white"}`}>
+                                    <tr>
+                                        <th className={`border px-2 py-1 text-sm w-10 ${theme === "Dark" ? "border-blue-700" : "border-gray-300"}`}>#</th>
+                                        <th className={`border px-2 py-1 text-sm w-30 ${theme === "Dark" ? "border-blue-700" : "border-gray-300"}`}>User</th>
+                                        <th className={`border px-2 py-1 text-sm w-20 ${theme === "Dark" ? "border-blue-700" : "border-gray-300"}`}>Action</th>
+                                        <th className={`border px-2 py-1 text-sm w-50 ${theme === "Dark" ? "border-blue-700" : "border-gray-300"}`}>Item Name</th>
+                                        <th className={`border px-2 py-1 text-sm max-w-[200px] ${theme === "Dark" ? "border-blue-700" : "border-gray-300"}`}>Details</th>
+                                        <th className={`border px-2 py-1 text-sm w-30 ${theme === "Dark" ? "border-blue-700" : "border-gray-300"}`}>Timestamp</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {filteredLogs && Object.entries(filteredLogs).reverse().map(([key, log], index) => (
+                                        <tr
+                                            key={key}
+                                            className={`text-xs ${theme === "Dark" ? "hover:bg-blue-100 hover:text-black text-white" : "bg-white border hover:bg-blue-100 text-black"}`}
+                                        >
+                                            <td className={`px-2 text-center py-2 ${theme === "Dark" ? "border-blue-900" : "border-gray-300 border"}`}>{index + 1}</td>
+                                            <td className={`p-2 text-center break-words ${theme === "Dark" ? "border-blue-900" : "border-gray-300 border"}`}>
+                                                {log.editedBy || log.deletedBy || "System"}
+                                            </td>
+                                            <td className={`p-2 text-center ${theme === "Dark" ? "border-blue-900" : "border-gray-300 border"}`}>
+                                                <span className={`font-bold uppercase ${log.type === 'delete' ? 'text-red-500' : 'text-green-600'}`}>{log.type}</span>
+                                            </td>
+                                            <td className={`p-2 text-center break-all ${theme === "Dark" ? "border-blue-900" : "border-gray-300 border"}`}>
+                                                {log.itemName || "N/A"}
+                                            </td>
+                                            <td className={`p-2 text-left leading-normal whitespace-normal break-words max-h-24 overflow-auto ${theme === "Dark" ? "border-blue-900" : "border-gray-300 border"}`}>
+                                                {log.changes ? (
+                                                    <ul className="list-disc list-inside">
+                                                        {log.changes.slice(0, 5).map((change, i) => (
+                                                            <li key={i} className="mb-1">{change}</li>
+                                                        ))}
+                                                        {log.changes.length > 5 && <li className="italic text-gray-400">...more</li>}
+                                                    </ul>
+                                                ) : (
+                                                    <span className="italic text-red-400">Item was Deleted </span>
+                                                )}
+                                            </td>
+                                            <td className={`p-2 text-center whitespace-normal ${theme === "Dark" ? "border-blue-900" : "border-gray-300 border"}`}>
+                                                <div>{new Date(log.timestamp).toLocaleDateString()}</div>
+                                                <div className="opacity-70">{new Date(log.timestamp).toLocaleTimeString()}</div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
             {/**Date Modal */}
             {dateModal && (
@@ -1028,7 +1656,11 @@ const Reports = () => {
 
                         <div className="flex justify-around mt-3">
                             <button
-                                onClick={handleFilter}
+                                onClick={() => {
+                                    handleFilter();
+
+                                    handleLogsFilter();
+                                }}
                                 className={` text-white px-4 py-2 rounded  mt-4 
                                 
                               ${theme === "Dark"

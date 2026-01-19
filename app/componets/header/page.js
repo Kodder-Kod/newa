@@ -26,6 +26,7 @@ import {
 } from 'react-icons/fa';
 import Debt from "@/app/allpages/debt/page";
 import Profile from "@/app/allpages/profile/page";
+import { useUserLogs, useUserLogsData, useUserLogsTotal } from "../zustand/logs";
 
 
 
@@ -51,7 +52,6 @@ const Header = () => {
     const [menuOpen, setMenuOpen] = useState(false);
 
 
-
     //// General Variables
 
     const Id = useUserID((state) => state.userID)
@@ -66,33 +66,33 @@ const Header = () => {
         Cashier: ["Dashboard", "Receipts", "Debt", "Profile"],
     };
 
-   // 1. Fix the filter logic
-const allowedPages = pages.filter((p) =>
-    roleUser && rolePages[roleUser] ? rolePages[roleUser].includes(p.name) : false
-);
+    // 1. Fix the filter logic
+    const allowedPages = pages.filter((p) =>
+        roleUser && rolePages[roleUser] ? rolePages[roleUser].includes(p.name) : false
+    );
 
-const [currentPage, setCurrentPage] = useState(allowedPages[0]?.name || 'Dashboard');
+    const [currentPage, setCurrentPage] = useState(allowedPages[0]?.name || 'Dashboard');
 
-const renderPage = () => {
-    // 2. Fix the redirect logic with optional chaining or a check
-    const userPermissions = rolePages[roleUser];
+    const renderPage = () => {
+        // 2. Fix the redirect logic with optional chaining or a check
+        const userPermissions = rolePages[roleUser];
 
-    if (!userPermissions || !userPermissions.includes(currentPage)) {
-        return <Dashboard />;
-    }
+        if (!userPermissions || !userPermissions.includes(currentPage)) {
+            return <Dashboard />;
+        }
 
-    switch (currentPage) {
-        case 'Dashboard': return <Dashboard />;
-        case 'Inventory': return <Inventory />;
-        case 'Receipts': return <Ticket />;
-        case 'Debt': return <Debt />;
-        case 'Reports': return <Reports />;
-        case 'Suppliers': return <Suppliers />;
-        case 'Settings': return <Settings />;
-        case 'Profile': return <Profile />;
-        default: return <Dashboard />;
-    }
-};
+        switch (currentPage) {
+            case 'Dashboard': return <Dashboard />;
+            case 'Inventory': return <Inventory />;
+            case 'Receipts': return <Ticket />;
+            case 'Debt': return <Debt />;
+            case 'Reports': return <Reports />;
+            case 'Suppliers': return <Suppliers />;
+            case 'Settings': return <Settings />;
+            case 'Profile': return <Profile />;
+            default: return <Dashboard />;
+        }
+    };
 
     ///// Fetch firebase 
     const fetchEmployee = useCallback(() => {
@@ -372,12 +372,51 @@ const renderPage = () => {
         fetchCart();
     }, [fetchCart]);
 
-    const fetchTickets = useCallback(() => {
 
+
+
+    const fetchLogs = useCallback(() => {
         if (Id) {
-
             try {
 
+                const posRef = ref(db, `web/pos/${Id}/edit`);
+                onValue(posRef, (snapshot) => {
+
+                    const data = snapshot.val();
+
+                    if (data) {
+
+                        const newPosts = Object.keys(data).map(key => ({
+                            id: key,
+                            ...data[key]
+                        }));
+
+                        const total = Object.keys(data).map(key => ({
+                            id: key,
+                        }));
+
+                        useUserLogs.setState({ userLogs: newPosts })
+                        useUserLogsData.setState({ userLogsData: data })
+                        useUserLogsTotal.setState({ userLogsTotal: total.length })
+                    }
+                });
+            } catch {
+                useUserLogs.setState({ userLogs: null })
+                useUserLogsData.setState({ userLogsData: null })
+                useUserLogsTotal.setState({ userLogsTotal: null })
+                console.log("cannot read logs")
+            }
+        }
+    }, [Id]);
+
+    useEffect(() => {
+        fetchLogs();
+    }, [fetchLogs]);
+
+
+    const fetchTickets = useCallback(() => {
+        if (Id) {
+            try {
                 const posRef = ref(db, `web/pos/${Id}/ticket`);
                 onValue(posRef, (snapshot) => {
 
