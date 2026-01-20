@@ -92,7 +92,7 @@ const Settings = () => {
                         try {
                             await sendEmailVerification(user, {
                                 handleCodeInApp: true,
-                                url: "https://chisendposproduction001.firebaseapp.com",
+                                url: "https://chisendposproduction002.firebaseapp.com",
                             });
                         } catch (err) {
                             console.log("Verification email error:", err);
