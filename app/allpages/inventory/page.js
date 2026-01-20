@@ -46,7 +46,7 @@ const Inventory = () => {
     ///General variables
     const [searchQuery, setSearchQuery] = useState("");
     // Add this line at the top of your component function
-    const [activeCategory, setActiveCategory] = useState("Store");
+    const [activeCategory, setActiveCategory] = useState("Shop");
 
     // Add this logic before the 'return' statement in your component function
 
