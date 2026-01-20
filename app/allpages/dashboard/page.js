@@ -43,7 +43,7 @@ const Dashboard = () => {
 
 
   // State to track the selected category
-  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("Canteen");
 
   /////// Select box   mostly for employees
   const [selectEmployee, setSelectEmployee] = useState("");
