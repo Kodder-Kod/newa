@@ -147,18 +147,18 @@ const Profile = () => {
                         }`}
                 >
                     {/* Header */}
-                    <h2 className="text-xl font-semibold mb-8 text-center">
+                    <h2 className="text-md sm:text-xl font-semibold mb-8 text-center">
                         Account Settings
                     </h2>
 
                     {/* Profile */}
                     <div className="max-w-2xl mx-auto">
-                        <h3 className="text-lg font-semibold mb-4">
+                        <h3 className="text-sm sm:text-lg font-semibold mb-4">
                             Employee Profile
                         </h3>
 
                         <div
-                            className={`divide-y text-sm
+                            className={`divide-y text-xs sm:text-sm
         ${theme === "Dark" ? "divide-blue-800" : "divide-gray-200"}
       `}
                         >
@@ -192,15 +192,15 @@ const Profile = () => {
                         <div className="flex justify-end gap-6 mt-6">
                             <button
                                 onClick={handleForgotPassword}
-                                className={`text-sm hover:underline
+                                className={`text-sm hover:underline text-xs sm:tetx-sm
           ${theme === "Dark" ? "text-blue-400" : "text-blue-700"}
         `}
                             >
                                 Change Password
                             </button>
 
-                            <button
-                                className={`text-white py-2 px-6 rounded-md
+                            <button 
+                                className={`text-white py-2 px-6 rounded-md text-xs sm:text-sm
           ${theme === "Dark"
                                         ? "bg-red-800 hover:bg-red-600"
                                         : "bg-red-600 hover:bg-red-700"
@@ -221,14 +221,14 @@ const Profile = () => {
 
                     {/* Theme Settings */}
                     <div className="max-w-2xl mx-auto">
-                        <h3 className="text-lg font-semibold mb-4">
+                        <h3 className="text-sm sm:text-lg font-semibold mb-4">
                             Theme Settings
                         </h3>
 
                         <div className="flex items-center gap-4">
                             <button
                                 onClick={() => useUserTheme.setState({ userTheme: "Light" })}
-                                className={`py-2 px-5 rounded
+                                className={`py-2 px-5 rounded text-sm sm:text-sm
           ${theme === "Dark"
                                         ? "bg-gray-300 text-black hover:bg-gray-100"
                                         : "bg-gray-100 text-black hover:bg-gray-200 border shadow-sm"
@@ -239,7 +239,7 @@ const Profile = () => {
 
                             <button
                                 onClick={() => useUserTheme.setState({ userTheme: "Dark" })}
-                                className={`py-2 px-5 rounded
+                                className={`py-2 px-5 rounded text-sm sm:text:sm
           ${theme === "Dark"
                                         ? "bg-blue-800 text-white hover:bg-blue-600"
                                         : "bg-blue-600 hover:bg-blue-800 text-white"
@@ -249,7 +249,7 @@ const Profile = () => {
                             </button>
                         </div>
 
-                        <p className="mt-4 text-sm opacity-70">
+                        <p className="mt-4 text-sm sm:text-sm opacity-70">
                             Current Theme: <span className="text-blue-500 font-medium">{theme}</span>
                         </p>
                     </div>
@@ -262,12 +262,12 @@ const Profile = () => {
             {isModalOpen && (
                 <div className="fixed inset-0 bg-black bg-opacity-80 flex justify-center items-center">
                     <div className="bg-white p-6 rounded-lg shadow-lg w-96" style={{ borderRadius: 9 }}>
-                        <h2 className="text-2xl font-bold mb-4 text-gray-900">Reset Password</h2>
-                        <p className="mb-4 text-gray-700">Enter your email to receive a password reset link:</p>
+                        <h2 className="text-md sm:text-2xl font-bold mb-4 text-gray-900">Reset Password</h2>
+                        <p className="mb-4 text-gray-700 text-sm sm:text-base">Enter your email to receive a password reset link:</p>
                         <input
                             type="email"
                             placeholder="Email"
-                            className="w-full p-3 border border-gray-300 rounded mb-4 focus:outline-none focus:ring-2 focus:ring-[#303133]"
+                            className="w-full p-3 border border-gray-300 rounded mb-4 focus:outline-none focus:ring-2 focus:ring-[#303133] text-sm "
                             style={{ borderRadius: 9, color: "#000000" }}
                             value={forgotemail}
                             onChange={(e) => setForgetemail(e.target.value)}
@@ -275,14 +275,14 @@ const Profile = () => {
                         <div className="flex justify-end space-x-2">
                             <button
                                 onClick={closeModal}
-                                className="bg-red-700 px-4 py-2 hover:bg-red-300"
+                                className="bg-red-700 px-4 py-2 hover:bg-red-300 text-xs sm:text-sm"
                                 style={{ borderRadius: 9, color: "#ffffff" }}
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={changepassword}
-                                className="bg-blue-500 px-4 py-2 text-white "
+                                className="bg-blue-500 px-4 py-2 text-white  text-xs sm:text-sm"
                                 style={{ borderRadius: 9, backgroundColor: '#303133' }}>
                                 Send Reset Link
                             </button>

@@ -503,16 +503,16 @@ const Settings = () => {
                         : "bg-gray-100 text-black  rounded-md  shadow-xl "
                     }
                     `}>
-                    <h2 className="text-lg font-bold mb-4">User Profile</h2>
+                    <h2 className="text-sm sm:text-lg font-bold mb-4">User Profile</h2>
                     <div>
-                        <label htmlFor="username" className="block font-medium mb-2">
+                        <label htmlFor="username" className="block font-medium mb-2 text-xs sm:text-base">
                             Business Name:
                         </label>
                         <input
                             type="text"
                             id="username"
                             placeholder="Edit your Business Name"
-                            className={`px-3 py-2 w-full mb-4 rounded-md
+                            className={`px-3 py-2 w-full mb-4 rounded-md text-sm sm:text-base
       ${theme === "Dark" ? "bg-gray-300" : "border text-black shadow-lg"}
     `}
                             value={userName}
@@ -522,14 +522,14 @@ const Settings = () => {
                         <div className="flex flex-col md:flex-row md:gap-10">
 
                             <div className="w-full md:w-1/2">
-                                <label htmlFor="phone" className="block font-medium mb-2">
+                                <label htmlFor="phone" className="block font-medium mb-2 text-xs sm:text-base">
                                     Phone Number:
                                 </label>
                                 <input
                                     type="number"
                                     id="phone"
                                     placeholder="Edit Phone Number"
-                                    className={`w-full border rounded px-3 py-2 mb-4
+                                    className={`w-full border rounded px-3 py-2 mb-4 text-sm sm:text-base
           ${theme === "Dark" ? "bg-gray-300" : "border text-black shadow-lg"}
         `}
                                     value={userPhone}
@@ -540,7 +540,7 @@ const Settings = () => {
 
                         <div className="flex flex-col md:flex-row md:justify-between gap-2">
                             <button
-                                className={`py-2 px-4   rounded-md 
+                                className={`py-2 px-4   rounded-md   text-xs sm:text-base
         ${theme === "Dark"
                                         ? "text-white bg-blue-800 hover:bg-blue-600"
                                         : "bg-blue-600 text-white hover:bg-blue-800"}
@@ -552,7 +552,7 @@ const Settings = () => {
 
                             <button
                                 onClick={handleForgotPassword}
-                                className={`hover:underline text-sm sm:my-0 my-3
+                                className={`hover:underline text-xs sm:text-sm sm:my-0 my-3
         ${theme === "Dark" ? "text-blue-400" : "text-blue-700"}
       `}
                             >
@@ -560,7 +560,7 @@ const Settings = () => {
                             </button>
 
                             <button
-                                className={`text-white py-2 px-4 rounded-md
+                                className={`text-white py-2 px-4 rounded-md text-xs sm:text-base
         ${theme === "Dark"
                                         ? "bg-red-800 hover:bg-red-600"
                                         : "bg-red-600 hover:bg-red-700"}
@@ -581,7 +581,7 @@ const Settings = () => {
                         : "bg-gray-100 text-black  rounded-md shadow-xl "
                     }
                     `}>
-                    <h2 className="text-lg font-bold mb-4">Manage Employees</h2>
+                    <h2 className="text-sm sm:text-lg font-bold mb-4">Manage Employees</h2>
                     <div className="mb-4">
 
                         {/* EMPLOYEE NAME */}
@@ -590,7 +590,7 @@ const Settings = () => {
                             placeholder="Employee Name"
                             value={employeeName}
                             onChange={(e) => setEmployeeName(e.target.value)}
-                            className={`rounded px-3 py-3 w-full mb-3 
+                            className={`rounded px-3 py-3 w-full mb-3  text-sm sm:text-base
             ${theme === "Dark"
                                     ? "bg-gray-300 text-black"
                                     : "border text-black shadow-lg"}
@@ -604,7 +604,7 @@ const Settings = () => {
                                 placeholder="Phone Number"
                                 value={employeePhoneInput}
                                 onChange={(e) => setemployeePhoneInput(e.target.value)}
-                                className={`rounded px-3 py-3 w-full text-sm
+                                className={`rounded px-3 py-3 w-full text-xs sm:text-sm
                 ${theme === "Dark"
                                         ? "bg-gray-300 text-black"
                                         : "border text-black shadow-lg"}
@@ -615,7 +615,7 @@ const Settings = () => {
                                 placeholder="Email"
                                 value={employeeEmail}
                                 onChange={(e) => setEmployeeEmail(e.target.value)}
-                                className={`rounded px-3 py-3 w-full text-sm
+                                className={`rounded px-3 py-3 w-full text-xs sm:text-sm
                 ${theme === "Dark"
                                         ? "bg-gray-300 text-black"
                                         : "border text-black shadow-lg"}
@@ -629,7 +629,7 @@ const Settings = () => {
                             <select
                                 value={employeeRole}
                                 onChange={(e) => setEmployeeRole(e.target.value)}
-                                className={`rounded px-3 py-3 w-full  text-sm
+                                className={`rounded px-3 py-3 w-full  text-xs sm:text-sm
                 ${theme === "Dark"
                                         ? "bg-gray-300 text-black"
                                         : "border text-black shadow-lg"}
@@ -649,7 +649,7 @@ const Settings = () => {
                                 <input
                                     type={showPassword ? "text" : "password"}
                                     placeholder="Password .... 6+ Characters..."
-                                    className={`w-full px-3 py-3 rounded  text-sm transition duration-300
+                                    className={`w-full px-3 py-3 rounded  text-xs sm:text-sm transition duration-300
                                            ${theme === "Dark"
                                             ? "bg-gray-300 text-black"
                                             : "border text-black shadow-lg"}
@@ -682,7 +682,7 @@ const Settings = () => {
                         {/* BUTTON */}
                         <button
                             onClick={handleAddEmployee}
-                            className={`py-2 px-4 rounded my-2 w-1/2 sm:w-1/4 font-semibold text-sm
+                            className={`py-2 px-4 rounded my-2 w-1/2 sm:w-1/4 font-semibold text-xs sm:text-sm
             ${theme === "Dark"
                                     ? "text-white bg-blue-800 hover:bg-blue-600"
                                     : "bg-blue-600 text-white hover:bg-blue-800"}
@@ -703,11 +703,11 @@ const Settings = () => {
                         : "bg-gray-100 text-black  rounded-md shadow-xl "
                     }
                     `}>
-                    <h2 className="text-lg font-bold mb-4">Theme Settings</h2>
+                    <h2 className="text-sm sm:text-lg font-bold mb-4">Theme Settings</h2>
                     <div>
                         <button
                             onClick={() => useUserTheme.setState({ userTheme: "Light" })}
-                            className={`py-2 px-4 rounded mr-2 ${theme === "Dark"
+                            className={`py-2 px-4 rounded mr-2 text-xs sm:text-base ${theme === "Dark"
                                 ? "bg-gray-300 text-black hover:bg-gray-100"
                                 : "bg-gray-100 text-black hover:bg-gray-200 rounded border shadow-lg"
                                 }`}
@@ -716,7 +716,7 @@ const Settings = () => {
                         </button>
                         <button
                             onClick={() => useUserTheme.setState({ userTheme: "Dark" })}
-                            className={`py-2 px-4 rounded ${theme === "Dark"
+                            className={`py-2 px-4 rounded text-xs sm:text-base ${theme === "Dark"
                                 ? "bg-blue-800  text-white hover:bg-blue-600"
                                 : "bg-blue-600 hover:bg-blue-800 text-white"
                                 }`}
@@ -724,9 +724,9 @@ const Settings = () => {
                             Dark
                         </button>
                     </div>
-                    <p className="mt-4 font-medium">
+                    <p className="mt-4 font-medium text-xs sm:text-base">
                         Current Theme:
-                        <span className="text-blue-500">{theme}</span>
+                        <span className="text-blue-500 text-xs sm:text-base" >{theme}</span>
                     </p>
                 </section>
 
@@ -740,10 +740,10 @@ const Settings = () => {
                 >
                     {/* Header */}
                     <div className="flex justify-between items-center mb-4">
-                        <h2 className="text-lg font-bold">Employees</h2>
+                        <h2 className=" text-sm sm:text-lg font-bold">Employees</h2>
 
                         <button
-                            className={`px-3 py-1 rounded
+                            className={`px-3 py-1 rounded text-sm sm:text-lg
         ${theme === "Dark"
                                     ? "text-white bg-green-800 hover:bg-green-600"
                                     : "bg-green-600 text-white hover:bg-green-800"
@@ -777,7 +777,7 @@ const Settings = () => {
                         {employees && employees.map((employee, index) => (
                             <li
                                 key={index}
-                                className={`grid grid-cols-1 md:grid-cols-12 gap-2 p-4 border rounded text-sm
+                                className={`grid grid-cols-1 md:grid-cols-12 gap-2 p-4 border rounded text-xs sm:text-sm
         ${theme === "Dark"
                                         ? "bg-gray-300 text-black"
                                         : "bg-gray-100"
@@ -826,7 +826,7 @@ const Settings = () => {
                                                     employee.Role
                                                 )
                                             }
-                                            className={`px-3 py-1 rounded sm:text-xs
+                                            className={`px-3 py-1 rounded text-xs sm:text-xs
             ${theme === "Dark"
                                                     ? "text-white bg-blue-800 hover:bg-blue-600"
                                                     : "bg-blue-600 text-white hover:bg-blue-800"
@@ -845,7 +845,7 @@ const Settings = () => {
                                                     employee.Role
                                                 )
                                             }
-                                            className={`px-3 py-1 rounded sm:text-xs
+                                            className={`px-3 py-1 rounded text-xs sm:text-xs
               ${theme === "Dark"
                                                     ? "text-white bg-red-800 hover:bg-red-600"
                                                     : "bg-red-600 text-white hover:bg-red-800"
@@ -869,13 +869,13 @@ const Settings = () => {
             {/* change password */}
             {isModalOpen && (
                 <div className="fixed inset-0 bg-black bg-opacity-80 flex justify-center items-center">
-                    <div className="bg-white p-6 rounded-lg shadow-lg w-96" style={{ borderRadius: 9 }}>
-                        <h2 className="text-2xl font-bold mb-4 text-gray-900">Reset Password</h2>
-                        <p className="mb-4 text-gray-700">Enter your email to receive a password reset link:</p>
+                    <div className="bg-white p-6 rounded-lg shadow-lg w-96 mx-4" style={{ borderRadius: 9 }}>
+                        <h2 className=" text-md sm:text-2xl font-bold mb-4 text-gray-900">Reset Password</h2>
+                        <p className="mb-4 text-gray-700 text-xs sm:text-md">Enter your email to receive a password reset link:</p>
                         <input
                             type="email"
                             placeholder="Email"
-                            className="w-full p-3 border border-gray-300 rounded mb-4 focus:outline-none focus:ring-2 focus:ring-[#303133]"
+                            className="w-full p-3 border border-gray-300 rounded mb-4 focus:outline-none focus:ring-2 focus:ring-[#303133] text-sm sm:text-base"
                             style={{ borderRadius: 9, color: "#000000" }}
                             value={forgotemail}
                             onChange={(e) => setForgetemail(e.target.value)}
@@ -883,14 +883,14 @@ const Settings = () => {
                         <div className="flex justify-end space-x-2">
                             <button
                                 onClick={closeModal}
-                                className="bg-red-700 px-4 py-2 hover:bg-red-300"
+                                className="bg-red-700 px-4 py-2 hover:bg-red-300 text-xs sm:text-base" 
                                 style={{ borderRadius: 9, color: "#ffffff" }}
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={changepassword}
-                                className="bg-blue-500 px-4 py-2 text-white "
+                                className="bg-blue-500 px-4 py-2 text-white  text-xs sm:text-base"
                                 style={{ borderRadius: 9, backgroundColor: '#303133' }}>
                                 Send Reset Link
                             </button>
@@ -903,20 +903,20 @@ const Settings = () => {
             {/* Employee edit  */}
             {employeeModalEdit && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-80">
-                    <div className={` p-6 rounded-xl shadow w-96 
+                    <div className={` p-6 rounded-xl shadow w-96  mx-4
                                     ${theme === "Dark"
                             ? " bg-[#171941] "
                             : " bg-white "
                         }`
                     }>
-                        <h2 className="text-lg font-bold mb-4 text-center">Edit Employee Details</h2>
+                        <h2 className=" text-md sm:text-lg font-bold mb-4 text-center">Edit Employee Details</h2>
 
                         <div className="space-y-3">
                             <div className="relative">
                                 <input
                                     type="text"
                                     placeholder="Name"
-                                    className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md"
+                                    className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md text-sm sm:text-base"
                                     style={{ color: "#000000" }}
                                     value={employeeEditName}
                                     onChange={(e) => setEmployeeEditName(e.target.value)}
@@ -927,7 +927,7 @@ const Settings = () => {
                                 <input
                                     type="text"
                                     placeholder="Phone Number"
-                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md"
+                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md  text-sm sm:text-base "
                                     style={{ color: "#000000" }}
                                     value={employeeEditPhone}
                                     onChange={(e) => setEmployeeEditPhone(e.target.value)}
@@ -939,7 +939,7 @@ const Settings = () => {
                                 <select
                                     value={employeeEditRole}
                                     onChange={(e) => setEmployeeEditRole(e.target.value)}
-                                    className={`rounded px-3 py-3 w-full 
+                                    className={`rounded px-3 py-3 w-full   text-sm sm:text-base
                 ${theme === "Dark"
                                             ? "bg-gray-300 text-black"
                                             : "border text-black shadow-lg"}
@@ -956,7 +956,7 @@ const Settings = () => {
 
                         <div className=" flex flex-row justify-evenly">
                             <button
-                                className={` text-white px-4 py-2 rounded  mt-4 
+                                className={` text-white px-4 py-2 rounded  mt-4   text-xs sm:text-base
                                             
                                           ${theme === "Dark"
                                         ? "bg-green-800  hover:bg-green-600"
@@ -967,7 +967,7 @@ const Settings = () => {
                                 Edit Employee
                             </button>
                             <button
-                                className={` text-white px-4 py-2 rounded mt-4
+                                className={` text-white px-4 py-2 rounded mt-4  text-xs sm:text-base
                                               ${theme === "Dark"
                                         ? "bg-red-800  hover:bg-red-600"
                                         : "bg-red-600  hover:bg-red-800 "
@@ -987,12 +987,12 @@ const Settings = () => {
             {roleModalEdit && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-80">
                     <div
-                        className={`p-6 rounded-2xl shadow-xl w-[420px]
+                        className={`p-6 rounded-2xl shadow-xl w-[420px] mx-4
                 ${theme === "Dark" ? "bg-[#171941] text-white" : "bg-white text-black"}
             `}
                     >
                         {/* Header */}
-                        <h2 className="text-xl font-bold mb-5 text-center">
+                        <h2 className="  text-md sm:text-xl font-bold mb-5 text-center">
                             User Roles & Permissions
                         </h2>
 
@@ -1010,11 +1010,11 @@ const Settings = () => {
                                 >
                                     {/* Role title */}
                                     <div className="flex items-center justify-between mb-3">
-                                        <span className="font-semibold text-lg">
+                                        <span className="font-semibold  text-sm text-lg">
                                             {role}
                                         </span>
                                         <span
-                                            className={`text-xs px-3 py-1 rounded-full
+                                            className={`text-xs px-3 py-1 rounded-full 
                                     ${role === "Admin"
                                                     ? "bg-red-600 text-white"
                                                     : role === "Manager"
@@ -1050,7 +1050,7 @@ const Settings = () => {
                         {/* Footer */}
                         <div className="flex justify-end mt-6">
                             <button
-                                className={`px-6 py-2 rounded-lg font-medium
+                                className={`px-6 py-2 rounded-lg font-medium  text-xs sm:text-base
                         ${theme === "Dark"
                                         ? "bg-red-800 hover:bg-red-600 text-white"
                                         : "bg-red-600 hover:bg-red-800 text-white"
@@ -1068,35 +1068,35 @@ const Settings = () => {
             {employeeModalDelete && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-80">
                     <div
-                        className={`p-6 rounded-2xl shadow-xl w-96
+                        className={`p-6 rounded-2xl shadow-xl w-96 mx-4
                 ${theme === "Dark" ? "bg-[#171941] text-white" : "bg-white text-black"}
             `}
                     >
                         {/* Title */}
-                        <h2 className="text-lg font-bold mb-4 text-center">
+                        <h2 className="  text-md sm:text-lg font-bold mb-4 text-center">
                             Delete Employee
                         </h2>
 
                         {/* Employee Details */}
                         <div
-                            className={`mt-4 rounded-xl p-4 space-y-3 border
+                            className={`mt-4 rounded-xl p-4 space-y-3 border mx-4
                     ${theme === "Dark"
                                     ? "bg-[#1f224f] border-gray-700"
                                     : "bg-gray-50 border-gray-200"
                                 }
                 `}
                         >
-                            <div className="flex justify-between text-sm">
+                            <div className="flex justify-between text-xs sm:text-sm">
                                 <span className="font-medium opacity-70">Name</span>
                                 <span className="font-semibold">{employeeEditName}</span>
                             </div>
 
-                            <div className="flex justify-between text-sm">
+                            <div className="flex justify-between text-xs sm:text-sm">
                                 <span className="font-medium opacity-70">Phone</span>
                                 <span className="font-semibold">{employeeEditPhone}</span>
                             </div>
 
-                            <div className="flex justify-between text-sm">
+                            <div className="flex justify-between text-xs sm:text-sm">
                                 <span className="font-medium opacity-70">Role</span>
                                 <span
                                     className={`px-3 py-1 rounded-full text-xs font-semibold
@@ -1119,7 +1119,7 @@ const Settings = () => {
                         {/* Actions */}
                         <div className="flex justify-evenly mt-6">
                             <button
-                                className={`text-white px-5 py-2 rounded-lg
+                                className={`text-white px-5 py-2 rounded-lg text-xs sm:text-base
                         ${theme === "Dark"
                                         ? "bg-green-800 hover:bg-green-600"
                                         : "bg-green-600 hover:bg-green-800"
@@ -1133,7 +1133,7 @@ const Settings = () => {
                             </button>
 
                             <button
-                                className={`text-white px-5 py-2 rounded-lg
+                                className={`text-white px-5 py-2 rounded-lg text-xs sm:text-base
                         ${theme === "Dark"
                                         ? "bg-red-800 hover:bg-red-600"
                                         : "bg-red-600 hover:bg-red-800"

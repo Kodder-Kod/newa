@@ -269,42 +269,59 @@ const Inventory = () => {
     };
 
     ////// Handlers for item operations
-    const addItem = () => {
+    const addItem = async () => {
+        if (!Id) return;
 
-        if (Id) {
+        if (itemName && ItemCategory) {
+            try {
+                // Reference to items
+                const dbRef = ref(db, `web/pos/${Id}/items/`);
 
-            if (itemName && ItemCategory) {
-                try {
-                    const dbRef = ref(db, `web/pos/${Id}/items/`);
+                // Push new item
+                const newItemRef = push(dbRef, {
+                    Name: itemName,
+                    Price: itemPrice,
+                    Stock: itemStock,
+                    Category: ItemCategory,
+                    Unit: itemUnit,
+                    Code: itemCode,
+                });
 
-                    const newbranchRef = push(dbRef, {
+                const newItemKey = newItemRef.key;
 
+                // --- Log the addition ---
+                const logRef = ref(db, `web/pos/${Id}/edit`);
+                const newLogRef = push(logRef);
+                await set(newLogRef, {
+                    type: "add",
+                    itemName: itemName,
+                    itemId: newItemKey,
+                    editedBy: userAccountName,
+                    timestamp: Date.now(),
+                    details: {
                         Name: itemName,
                         Price: itemPrice,
                         Stock: itemStock,
                         Category: ItemCategory,
-                        Unit: itemUnit,
-                        Code: itemCode,
 
-                    });
-                    const newCreditKey = newbranchRef.key;
+                    }
+                });
 
-                    itemModalFun()
-                    addItemsuccessFun()
+                // UI feedback
+                itemModalFun();
+                addItemsuccessFun();
 
-                }
-                catch {
-                    console.log("did not add item ")
-                    itemModalFun()
-                    addItemFailFun()
-                }
+            } catch (error) {
+                console.log("did not add item", error);
+                itemModalFun();
+                addItemFailFun();
             }
-            else {
-                itemModalFun()
-                addItemFailBlankFun()
-            }
+        } else {
+            itemModalFun();
+            addItemFailBlankFun();
         }
     };
+
 
     const [itemdeleteID, setItemDeleteId] = useState()
     const [itemdeleteName, setItemDeleteName] = useState()
@@ -946,7 +963,7 @@ const Inventory = () => {
                         {categories && categories.map((category) => (
                             <button
                                 key={category.id}
-                                className={`font-bold py-1 px-3 rounded-xl text-xs sm:text-md ${activeCategory === category.Name
+                                className={`font-bold py-1 px-3 rounded-xl text-xs my-1 sm:text-md ${activeCategory === category.Name
                                     ? 'bg-blue-600 text-white shadow-md'
                                     : `${theme === "Dark" ? "bg-gray-700 text-white" : "bg-gray-200 text-gray-800 hover:bg-gray-300"}`
                                     }`}
@@ -1111,11 +1128,11 @@ const Inventory = () => {
             {itemModal && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-80 z-50">
                     <div
-                        className={`p-6 rounded-xl shadow-lg w-96
+                        className={`p-6 rounded-xl shadow-lg w-96 mx-4
                 ${theme === "Dark" ? "bg-[#171941]" : "bg-white"}
             `}
                     >
-                        <h2 className="text-lg font-bold mb-5 text-center">
+                        <h2 className="text-md sm:-lg font-bold mb-5 text-center">
                             Add Item
                         </h2>
 
@@ -1123,14 +1140,14 @@ const Inventory = () => {
 
                             {/* ITEM NAME */}
                             <div className="">
-                                <label className="text-sm font-medium text-gray-600">
+                                <label className="text-xs sm:text-sm font-medium text-gray-600">
                                     Item Name
                                 </label>
                                 <div className="relative">
                                     <input
                                         type="text"
                                         placeholder="Enter item name"
-                                        className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#303133] pl-12 shadow-md"
+                                        className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#303133] pl-12 shadow-md text-sm sm:text-base"
                                         style={{ color: "#000000" }}
                                         value={itemName}
                                         onChange={(e) => setItemName(e.target.value)}
@@ -1141,12 +1158,12 @@ const Inventory = () => {
 
                             {/* CATEGORY */}
                             <div className="">
-                                <label className="text-sm font-medium text-gray-600">
+                                <label className="text-xs sm:text-sm font-medium text-gray-600">
                                     Category
                                 </label>
 
                                 <select
-                                    className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#303133] shadow-md text-black"
+                                    className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#303133] shadow-md text-black text-sm sm:text-base"
                                     value={ItemCategory}
                                     onChange={(e) => setItemCategory(e.target.value)}
                                 >
@@ -1167,7 +1184,7 @@ const Inventory = () => {
 
                             {/* PRICE */}
                             <div className="">
-                                <label className="text-sm font-medium text-gray-600">
+                                <label className="text-xs sm:text-sm font-medium text-gray-600">
                                     Price
                                 </label>
 
@@ -1175,7 +1192,7 @@ const Inventory = () => {
                                     <input
                                         type="number"
                                         placeholder="Enter price"
-                                        className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#303133] pl-12 shadow-md"
+                                        className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#303133] pl-12 shadow-md text-sm sm:text-base"
                                         style={{ color: "#000000" }}
                                         value={itemPrice}
                                         onChange={(e) => setItemPrice(e.target.value)}
@@ -1186,7 +1203,7 @@ const Inventory = () => {
 
                             {/* STOCK */}
                             <div className="">
-                                <label className="text-sm font-semibold text-gray-700">
+                                <label className="text-xs sm:text-sm font-semibold text-gray-700">
                                     Stock Information
                                 </label>
 
@@ -1205,7 +1222,7 @@ const Inventory = () => {
                                             </div>
 
                                             <select
-                                                className="w-full p-3 border border-gray-300 rounded
+                                                className="w-full p-3 border border-gray-300 rounded text-xs sm:text-base
                        focus:outline-none focus:ring-2 focus:ring-[#303133]
                        pl-9 shadow-md"
                                                 value={stockType}
@@ -1233,7 +1250,7 @@ const Inventory = () => {
                                                 type="number"
                                                 disabled={stockType === "na"}
                                                 placeholder={stockType === "na" ? "N/A" : "Enter stock"}
-                                                className={`w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#303133] pl-10 shadow-md
+                                                className={`w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#303133] pl-10 shadow-md text-sm sm:text-base
                                         ${stockType === "na"
                                                         ? "bg-gray-100 cursor-not-allowed"
                                                         : ""
@@ -1258,7 +1275,7 @@ const Inventory = () => {
                         {/* ACTION BUTTONS */}
                         <div className="flex justify-evenly mt-6">
                             <button
-                                className={`px-5 py-2 rounded text-white font-medium
+                                className={`px-5 py-2 rounded text-white font-medium text-xs sm:text-sm
                         ${theme === "Dark"
                                         ? "bg-green-800 hover:bg-green-600"
                                         : "bg-green-600 hover:bg-green-800"
@@ -1270,7 +1287,7 @@ const Inventory = () => {
                             </button>
 
                             <button
-                                className={`px-5 py-2 rounded text-white font-medium
+                                className={`px-5 py-2 rounded text-white font-medium text-xs sm:text-sm
                         ${theme === "Dark"
                                         ? "bg-red-800 hover:bg-red-600"
                                         : "bg-red-600 hover:bg-red-800"
@@ -1289,17 +1306,17 @@ const Inventory = () => {
             {/* Items stock*/}
             {itemModalStock && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-80">
-                    <div className={` p-6 rounded-xl shadow w-96 
+                    <div className={` p-6 rounded-xl shadow w-96 mx-4
                         ${theme === "Dark"
                             ? " bg-[#171941] "
                             : " bg-white "
                         }`
                     }>
-                        <h2 className="text-lg font-bold mb-4 text-center">Adjust Item Stock </h2>
+                        <h2 className="text-md sm:text-lg font-bold mb-4 text-center">Adjust Item Stock </h2>
 
 
                         <div className="">
-                            <label className="text-sm font-semibold text-gray-700">
+                            <label className="text-sm sm:text-sm font-semibold text-gray-700">
                                 Stock Information
                             </label>
 
@@ -1318,7 +1335,7 @@ const Inventory = () => {
                                         </div>
 
                                         <select
-                                            className="w-full p-3 border border-gray-300 rounded
+                                            className="w-full p-3 border border-gray-300 rounded text-sm sm:text-base
                        focus:outline-none focus:ring-2 focus:ring-[#303133]
                        pl-9 shadow-md"
                                             value={stockType}
@@ -1346,7 +1363,7 @@ const Inventory = () => {
                                             type="number"
                                             disabled={stockType === "na"}
                                             placeholder={stockType === "na" ? "N/A" : "Enter stock"}
-                                            className={`w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#303133] pl-10 shadow-md
+                                            className={`w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#303133] pl-10 shadow-md text-sm sm:text-base
                                         ${stockType === "na"
                                                     ? "bg-gray-100 cursor-not-allowed"
                                                     : ""
@@ -1368,7 +1385,7 @@ const Inventory = () => {
 
                         <div className=" flex flex-row justify-evenly">
                             <button
-                                className={` text-white px-4 py-2 rounded  mt-4 
+                                className={` text-white px-4 py-2 rounded  mt-4  text-xs sm:text-base
                                 
                               ${theme === "Dark"
                                         ? "bg-green-800  hover:bg-green-600"
@@ -1379,7 +1396,7 @@ const Inventory = () => {
                                 Edit Stock
                             </button>
                             <button
-                                className={` text-white px-4 py-2 rounded mt-4
+                                className={` text-white px-4 py-2 rounded mt-4 text-xs sm:text-base
                                   ${theme === "Dark"
                                         ? "bg-red-800  hover:bg-red-600"
                                         : "bg-red-600  hover:bg-red-800 "
@@ -1399,11 +1416,11 @@ const Inventory = () => {
             {itemModalEdit && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-80 z-50">
                     <div
-                        className={`p-6 rounded-xl shadow-lg w-96
+                        className={`p-6 rounded-xl shadow-lg w-96 mx-4
                 ${theme === "Dark" ? "bg-[#171941]" : "bg-white"}
             `}
                     >
-                        <h2 className="text-lg font-bold mb-5 text-center">
+                        <h2 className="text-sm sm:text-lg font-bold mb-5 text-center">
                             Edit Item
                         </h2>
 
@@ -1411,7 +1428,7 @@ const Inventory = () => {
 
                             {/* ITEM NAME */}
                             <div>
-                                <label className="text-sm font-medium text-gray-600">
+                                <label className="text-xs sm:text-sm font-medium text-gray-600">
                                     Item Name
                                 </label>
 
@@ -1419,7 +1436,7 @@ const Inventory = () => {
                                     <input
                                         type="text"
                                         placeholder="Enter item name"
-                                        className="w-full p-3 border border-gray-300 rounded
+                                        className="w-full p-3 border border-gray-300 rounded text-sm sm:text-base
                             focus:outline-none focus:ring-2 focus:ring-[#303133]
                             pl-12 shadow-md"
                                         style={{ color: "#000000" }}
@@ -1432,12 +1449,12 @@ const Inventory = () => {
 
                             {/* CATEGORY */}
                             <div>
-                                <label className="text-sm font-medium text-gray-600">
+                                <label className="text-xs sm:text-sm font-medium text-gray-600">
                                     Category
                                 </label>
 
                                 <select
-                                    className="w-full p-3 border border-gray-300 rounded
+                                    className="w-full p-3 border border-gray-300 rounded text-sm sm:text-base
                         focus:outline-none focus:ring-2 focus:ring-[#303133]
                         shadow-md text-black"
                                     value={ItemCategory}
@@ -1460,7 +1477,7 @@ const Inventory = () => {
 
                             {/* PRICE */}
                             <div>
-                                <label className="text-sm font-medium text-gray-600">
+                                <label className="text-xs sm:text-sm font-medium text-gray-600">
                                     Price
                                 </label>
 
@@ -1468,7 +1485,7 @@ const Inventory = () => {
                                     <input
                                         type="number"
                                         placeholder="Enter price"
-                                        className="w-full p-3 border border-gray-300 rounded
+                                        className="w-full p-3 border border-gray-300 rounded text-xs sm:text-base
                             focus:outline-none focus:ring-2 focus:ring-[#303133]
                             pl-12 shadow-md"
                                         style={{ color: "#000000" }}
@@ -1481,25 +1498,25 @@ const Inventory = () => {
 
                             {/* STOCK */}
                             <div>
-                                <label className="text-sm font-semibold text-gray-700">
+                                <label className="text-xs sm:text-sm font-semibold text-gray-700">
                                     Stock Information
                                 </label>
 
                                 <div className="grid grid-cols-4 gap-3">
 
                                     {/* STOCK TYPE */}
-                                    <div className="col-span-1 space-y-1">
+                                    <div className="col-span-1 ">
                                         <label className="text-xs font-medium text-gray-500">
                                             Type
                                         </label>
 
                                         <div className="relative">
-                                            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-black text-sm">
+                                            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-black text-base">
                                                 {stockType === "na" ? <FaBan /> : <FaHashtag />}
                                             </div>
 
                                             <select
-                                                className="w-full p-3 border border-gray-300 rounded
+                                                className="w-full p-3 border border-gray-300 rounded text-sm sm:text-base
                                     focus:outline-none focus:ring-2 focus:ring-[#303133]
                                     pl-9 shadow-md"
                                                 value={stockType}
@@ -1526,7 +1543,7 @@ const Inventory = () => {
                                                 type="number"
                                                 disabled={stockType === "na"}
                                                 placeholder={stockType === "na" ? "N/A" : "Enter stock"}
-                                                className={`w-full p-3 border border-gray-300 rounded
+                                                className={`w-full p-3 border border-gray-300 rounded text-sm sm:text-base
                                     focus:outline-none focus:ring-2 focus:ring-[#303133]
                                     pl-10 shadow-md
                                     ${stockType === "na"
@@ -1550,7 +1567,7 @@ const Inventory = () => {
                         {/* ACTION BUTTONS */}
                         <div className="flex justify-evenly mt-6">
                             <button
-                                className={`px-5 py-2 rounded text-white font-medium
+                                className={`px-5 py-2 rounded text-white font-medium text-xs sm:text-base
                         ${theme === "Dark"
                                         ? "bg-green-800 hover:bg-green-600"
                                         : "bg-green-600 hover:bg-green-800"
@@ -1561,7 +1578,7 @@ const Inventory = () => {
                             </button>
 
                             <button
-                                className={`px-5 py-2 rounded text-white font-medium
+                                className={`px-5 py-2 rounded text-white font-medium text-xs sm:text-base
                         ${theme === "Dark"
                                         ? "bg-red-800 hover:bg-red-600"
                                         : "bg-red-600 hover:bg-red-800"
@@ -1578,21 +1595,21 @@ const Inventory = () => {
             {/* Items delete*/}
             {itemModalDelete && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-80">
-                    <div className={` p-6 rounded-xl shadow w-96 
+                    <div className={` p-6 rounded-xl shadow w-96  mx-4
                         ${theme === "Dark"
                             ? " bg-[#171941] "
                             : " bg-white "
                         }`
                     }>
-                        <h2 className="text-lg font-bold mb-4 text-center">Delete Item</h2>
+                        <h2 className="text-sm sm:text-lg font-bold mb-4 text-center">Delete Item</h2>
 
-                        <div className="mt-4 font-semibold text-md">
+                        <div className="mt-4 font-semibold text-sm sm:text-md">
                             Are you sure you want to delete this item?
                         </div>
 
                         <div className=" flex flex-row justify-evenly">
                             <button
-                                className={` text-white px-4 py-2 rounded  mt-4 
+                                className={` text-white px-4 py-2 rounded  mt-4  text-sm sm:text-base
                                 
                               ${theme === "Dark"
                                         ? "bg-green-800  hover:bg-green-600"
@@ -1603,7 +1620,7 @@ const Inventory = () => {
                                 Ok
                             </button>
                             <button
-                                className={` text-white px-4 py-2 rounded mt-4
+                                className={` text-white px-4 py-2 rounded mt-4 text-sm sm:text-base
                                   ${theme === "Dark"
                                         ? "bg-red-800  hover:bg-red-600"
                                         : "bg-red-600  hover:bg-red-800 "
@@ -1622,11 +1639,11 @@ const Inventory = () => {
             {catModal && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-80 z-50">
                     <div
-                        className={`p-6 rounded-xl shadow-lg w-96
+                        className={`p-6 rounded-xl shadow-lg w-96 mx-4
                 ${theme === "Dark" ? "bg-[#171941]" : "bg-white"}
             `}
                     >
-                        <h2 className="text-lg font-bold mb-5 text-center">
+                        <h2 className="text-md sm:text-lg font-bold mb-5 text-center">
                             Add Category
                         </h2>
 
@@ -1634,7 +1651,7 @@ const Inventory = () => {
 
                             {/* CATEGORY NAME */}
                             <div>
-                                <label className="text-sm font-medium text-gray-600">
+                                <label className="text-xs sm:text-sm font-medium text-gray-600">
                                     Category Name
                                 </label>
 
@@ -1642,7 +1659,7 @@ const Inventory = () => {
                                     <input
                                         type="text"
                                         placeholder="Enter category name"
-                                        className="w-full p-3 border border-gray-300 rounded
+                                        className="w-full p-3 border border-gray-300 rounded text-sm sm:text-base
                             focus:outline-none focus:ring-2 focus:ring-[#303133]
                             pl-12 shadow-md"
                                         style={{ color: "#000000" }}
@@ -1658,7 +1675,7 @@ const Inventory = () => {
                         {/* ACTION BUTTONS */}
                         <div className="flex justify-evenly mt-6">
                             <button
-                                className={`px-5 py-2 rounded text-white font-medium
+                                className={`px-5 py-2 rounded text-white font-medium text-xs sm:text-base
                         ${theme === "Dark"
                                         ? "bg-green-800 hover:bg-green-600"
                                         : "bg-green-600 hover:bg-green-800"
@@ -1669,7 +1686,7 @@ const Inventory = () => {
                             </button>
 
                             <button
-                                className={`px-5 py-2 rounded text-white font-medium
+                                className={`px-5 py-2 rounded text-white font-medium  text-xs sm:text-base
                         ${theme === "Dark"
                                         ? "bg-red-800 hover:bg-red-600"
                                         : "bg-red-600 hover:bg-red-800"
@@ -1686,11 +1703,11 @@ const Inventory = () => {
             {catModalEdit && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-80 z-50">
                     <div
-                        className={`p-6 rounded-xl shadow-lg w-96
+                        className={`p-6 rounded-xl shadow-lg w-96 m-4
                 ${theme === "Dark" ? "bg-[#171941]" : "bg-white"}
             `}
                     >
-                        <h2 className="text-lg font-bold mb-5 text-center">
+                        <h2 className="text-sm sm:text-lg font-bold mb-5 text-center">
                             Edit Category
                         </h2>
 
@@ -1698,7 +1715,7 @@ const Inventory = () => {
 
                             {/* CATEGORY NAME */}
                             <div>
-                                <label className="text-sm font-medium text-gray-600">
+                                <label className="text-xs sm:text-sm font-medium text-gray-600">
                                     Category Name
                                 </label>
 
@@ -1706,7 +1723,7 @@ const Inventory = () => {
                                     <input
                                         type="text"
                                         placeholder="Enter category name"
-                                        className="w-full p-3 border border-gray-300 rounded
+                                        className="w-full p-3 border border-gray-300 rounded text-xs sm:text-base
                             focus:outline-none focus:ring-2 focus:ring-[#303133]
                             pl-12 shadow-md"
                                         style={{ color: "#000000" }}
@@ -1722,7 +1739,7 @@ const Inventory = () => {
                         {/* ACTION BUTTONS */}
                         <div className="flex justify-evenly mt-6">
                             <button
-                                className={`px-5 py-2 rounded text-white font-medium
+                                className={`px-5 py-2 rounded text-white font-medium text-xs sm:text-base
                         ${theme === "Dark"
                                         ? "bg-green-800 hover:bg-green-600"
                                         : "bg-green-600 hover:bg-green-800"
@@ -1733,7 +1750,7 @@ const Inventory = () => {
                             </button>
 
                             <button
-                                className={`px-5 py-2 rounded text-white font-medium
+                                className={`px-5 py-2 rounded text-white font-medium text-xs sm:text-base
                         ${theme === "Dark"
                                         ? "bg-red-800 hover:bg-red-600"
                                         : "bg-red-600 hover:bg-red-800"
@@ -1749,20 +1766,20 @@ const Inventory = () => {
             {/*Categories delete */}
             {catModalDelete && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-80">
-                    <div className={` p-6 rounded-xl shadow w-96 
+                    <div className={` p-6 rounded-xl shadow w-96  mx-4
                         ${theme === "Dark"
                             ? " bg-[#171941] "
                             : " bg-white "
                         }`
                     }>
-                        <h2 className="text-lg font-bold mb-4 text-center">Delete Category </h2>
+                        <h2 className="text-sm sm:text-lg font-bold mb-4 text-center">Delete Category </h2>
 
-                        <div className="mt-4 font-semibold text-md">
+                        <div className="mt-4 font-semibold text-sm sm:text-md">
                             Are you sure you want to delete this category?
                         </div>
                         <div className=" flex flex-row justify-evenly">
                             <button
-                                className={` text-white px-4 py-2 rounded  mt-4 
+                                className={` text-white px-4 py-2 rounded  mt-4  text-xs sm:text-base
                                 
                               ${theme === "Dark"
                                         ? "bg-green-800  hover:bg-green-600"
@@ -1773,7 +1790,7 @@ const Inventory = () => {
                                 OK
                             </button>
                             <button
-                                className={` text-white px-4 py-2 rounded mt-4
+                                className={` text-white px-4 py-2 rounded mt-4 text-xs sm:text-base
                                   ${theme === "Dark"
                                         ? "bg-red-800  hover:bg-red-600"
                                         : "bg-red-600  hover:bg-red-800 "

@@ -37,6 +37,11 @@ const Dashboard = () => {
 
   const theme = useUserTheme((state) => state.userTheme)
 
+
+  const [paymentMethod, setPaymentMethod] = useState("");
+  const [paymentError, setPaymentError] = useState("");
+
+
   // State to track the selected category
   const [selectedCategory, setSelectedCategory] = useState("");
 
@@ -93,6 +98,7 @@ const Dashboard = () => {
   const sendModalFun = () => {
     setSelectEmployee("")
     setTicketName('')
+    setPaymentMethod('')
     setSendModal(false);
   }
 
@@ -325,6 +331,7 @@ const Dashboard = () => {
               CashSale: hexTicket,
               Cart: cart,
               Total: total,
+              Payment: paymentMethod,
               Date: Date.now(),
 
             });
@@ -513,6 +520,17 @@ const Dashboard = () => {
   }, [filteredItems, sortConfig]);
 
 
+  const handleConfirmSell = () => {
+    if (!paymentMethod) {
+      setPaymentError("Please select a payment method");
+      return; // ❌ stop here, modal stays open
+    }
+
+    setPaymentError(""); // clear error
+    handleSend();        // ✅ proceed
+  };
+
+
 
   return (
 
@@ -533,7 +551,7 @@ const Dashboard = () => {
             {/* Sidebar */}
             <aside className="w-full md:w-1/6 p-4 rounded-lg shadow-xl border-b md:border-b-0 md:border-r">
 
-              <h3 className="text-lg font-bold mb-4 text-center">
+              <h3 className="sm:text-lg text-sm font-bold mb-4 text-center">
                 Categories
               </h3>
 
@@ -544,7 +562,7 @@ const Dashboard = () => {
                     .map((category, index) => (
                       <button
                         key={index}
-                        className={`w-full p-3 md:p-5 rounded-xl text-sm md:text-base
+                        className={`w-full p-3 md:p-5 rounded-xl text-xs md:text-base
             ${theme === "Dark"
                             ? "text-white border border-blue-800 hover:bg-blue-600"
                             : "bg-blue-600 text-white hover:bg-blue-400"
@@ -557,11 +575,11 @@ const Dashboard = () => {
 
                 {!categories && (
                   <div>
-                    <div className="justify-center flex mt-20">
+                    <div className="justify-center flex sm:mt-20">
                       <FaTags className={`text-3xl ${theme === "Dark" ? "text-white" : "text-black"}`} />
                     </div>
                     <div className="justify-center flex">
-                      <h1 className="text-lg mt-2">No Categories Added</h1>
+                      <h1 className=" text-md  sm:text-lg   mt-2">No Categories Added</h1>
                     </div>
                   </div>
                 )}
@@ -573,14 +591,14 @@ const Dashboard = () => {
 
               {/* Title + Search */}
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
-                <h3 className="text-lg font-bold">
+                <h3 className="text-sm sm:text-lg font-bold">
                   Items in {selectedCategory}
                 </h3>
 
                 <input
                   type="text"
                   placeholder="Search items..."
-                  className={`w-full md:w-auto p-2 rounded-xl text-sm border outline-none
+                  className={`w-full md:w-auto p-2 rounded-xl text-xs sm:text-sm border outline-none
           ${theme === "Dark"
                       ? "bg-[#1e3a8a] text-white border-blue-700 placeholder-gray-300"
                       : "bg-white text-black border-gray-300 placeholder-gray-500"
@@ -591,7 +609,7 @@ const Dashboard = () => {
 
                 <div className="flex flex-wrap gap-2 mx-auto">
                   <button
-                    className={`px-2 py-1.5 text-sm md:px-3 md:py-1 md:text-sm rounded-lg
+                    className={`px-2 py-1.5  text-xs sm:text-sm md:px-3 md:py-1 md:text-sm rounded-lg
       ${theme === "Dark"
                         ? "text-white border border-blue-800 hover:bg-blue-600"
                         : "bg-blue-600 text-white hover:bg-blue-400"
@@ -604,7 +622,7 @@ const Dashboard = () => {
                   </button>
 
                   <button
-                    className={`px-2 py-1.5 text-sm md:px-3 md:py-1 md:text-sm rounded-lg
+                    className={`px-2 py-1.5 text-xs sm:text-sm md:px-3 md:py-1 md:text-sm rounded-lg
       ${theme === "Dark"
                         ? "text-white border border-blue-800 hover:bg-blue-600"
                         : "bg-blue-600 text-white hover:bg-blue-400"
@@ -617,7 +635,7 @@ const Dashboard = () => {
                   </button>
 
                   <button
-                    className={`px-2 py-1.5 text-sm md:px-3 md:py-1 md:text-sm rounded-lg
+                    className={`px-2 py-1.5  text-xs sm:text-sm md:px-3 md:py-1 md:text-sm rounded-lg
       ${theme === "Dark"
                         ? "text-white border border-blue-800 hover:bg-blue-600"
                         : "bg-blue-600 text-white hover:bg-blue-400"
@@ -685,7 +703,7 @@ const Dashboard = () => {
                     <FaBoxOpen className={`text-4xl ${theme === "Dark" ? "text-white" : "text-black"}`} />
                   </div>
                   <div className="justify-center flex">
-                    <h1 className="text-xl mt-2">No Items in the Inventory</h1>
+                    <h1 className="text-md  sm:text-xl mt-2">No Items in the Inventory</h1>
                   </div>
                 </div>
               )}
@@ -700,8 +718,8 @@ const Dashboard = () => {
                   : "bg-gray-300  "
                 }`}
             >
-              <h3 className="text-lg font-bold mb-4">Cart</h3>
-              <div className={`flex justify-between font-bold p-2 rounded mb-2 text-sm 
+              <h3 className=" text-sm sm:text-lg font-bold mb-4">Cart</h3>
+              <div className={`flex justify-between font-bold p-2 rounded mb-2  text-xs sm:text-sm 
             ${theme === "Dark"
                   ? "text-white bg-blue-800  "
                   : "bg-blue-600 shadow text-white "
@@ -709,7 +727,7 @@ const Dashboard = () => {
               >
                 <div className="w-1/10 text-center">Unit</div>
                 <div className="w-2/5 text-center">Name</div>
-                <div className="w-1/5 text-left">Price</div>
+                <div className="w-1/5 text-center">Price</div>
                 <div className="w-1/5 text-center">Actions</div>
               </div>
 
@@ -717,7 +735,7 @@ const Dashboard = () => {
                 {cart.map((item, index) => (
                   <div
                     key={index}
-                    className={` flex justify-between items-center p-2  rounded-md mb-2 text-sm
+                    className={` flex justify-between items-center p-2  rounded-md mb-2  text-xs sm:text-sm
                 ${theme === "Dark"
                         ? "text-white "
                         : "bg-white shadow-md "
@@ -748,7 +766,7 @@ const Dashboard = () => {
                         -
                       </button>
                       <button
-                        className={` py-0 px-3  rounded 
+                        className={` py-0 px-3 rounded 
                        ${theme === "Dark"
                             ? "text-white  bg-red-800  hover:bg-red-600 "
                             : "bg-red-600 text-white  hover:bg-red-800  "
@@ -763,14 +781,14 @@ const Dashboard = () => {
                 ))}
               </div>
 
-              <div className="mt-4 font-bold text-lg">
+              <div className="mt-4 font-bold   text-md sm:text-lg">
                 Total: Ksh {total.toFixed(2)}
               </div>
 
 
               <div className="flex justify-around mt-4">
                 <button
-                  className={`py-2 px-3 text-sm md:py-2 md:px-4 md:text-base mt-4 rounded
+                  className={`py-2 px-3  text-xs sm:text-sm md:py-2 md:px-4 md:text-base mt-4 rounded
       ${theme === "Dark"
                       ? "text-white bg-blue-800 hover:bg-blue-600"
                       : "bg-blue-600 text-white hover:bg-blue-800 shadow-lg"
@@ -781,7 +799,7 @@ const Dashboard = () => {
                 </button>
 
                 <button
-                  className={`py-2 px-3 text-sm md:py-2 md:px-4 md:text-base mt-4 rounded
+                  className={`py-2 px-3  text-xs sm:text-sm md:py-2 md:px-4 md:text-base mt-4 rounded
       ${theme === "Dark"
                       ? "text-white bg-green-800 hover:bg-green-600"
                       : "bg-green-600 text-white hover:bg-green-800 shadow-lg"
@@ -792,7 +810,7 @@ const Dashboard = () => {
                 </button>
 
                 <button
-                  className={`py-2 px-3 text-sm md:py-2 md:px-4 md:text-base mt-4 rounded
+                  className={`py-2 px-3  text-xs sm:text-sm md:py-2 md:px-4 md:text-base mt-4 rounded
       ${theme === "Dark"
                       ? "text-white bg-yellow-800 hover:bg-yellow-600"
                       : "bg-yellow-500 text-white hover:bg-yellow-800 shadow-lg"
@@ -803,7 +821,7 @@ const Dashboard = () => {
                 </button>
 
                 <button
-                  className={`py-2 px-3 text-sm md:py-2 md:px-4 md:text-base mt-4 rounded
+                  className={`py-2 px-3  text-xs sm:text-sm md:py-2 md:px-4 md:text-base mt-4 rounded
       ${theme === "Dark"
                       ? "text-white bg-red-800 hover:bg-red-600"
                       : "bg-red-600 text-white hover:bg-red-800 shadow-lg"
@@ -845,15 +863,15 @@ const Dashboard = () => {
       {/* ticket Modal */}
       {ticketModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-80">
-          <div className={` p-6 rounded-xl shadow w-96 
+          <div className={` p-6 rounded-xl shadow w-96 mx-4
                         ${theme === "Dark"
               ? " bg-[#171941] "
               : " bg-white "
             }`
           }>
-            <h2 className="text-lg font-bold mb-4 text-center">Debt details </h2>
+            <h2 className="  text-md sm:text-lg font-bold mb-4 text-center">Debt details </h2>
 
-            <div className="mt-4  font-bold text-lg">
+            <div className="mt-4  font-bold  text-md sm:text-lg">
               Total: Ksh {total.toFixed(2)}
             </div>
 
@@ -861,15 +879,15 @@ const Dashboard = () => {
               <input
                 type="text"
                 placeholder="Customer Name"
-                className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md"
+                className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md  text-xs sm:text-base"
                 style={{ color: "#000000" }}
                 value={ticketName}
                 onChange={(e) => setTicketName(e.target.value)}
               />
-              <FaUser className="absolute left-3 top-1/2 transform -translate-y-1/2 text-black text-xl" />
+              <FaUser className="absolute left-3 top-1/2 transform -translate-y-1/2 text-black   text-lg sm:text-xl" />
             </div>
             <div className="mt-4">
-              <div className="mt-4  font-bold text-lg">
+              <div className="mt-4  font-bold  text-sm sm:text-lg">
                 Sold by {userAccountName}
               </div>
 
@@ -878,10 +896,10 @@ const Dashboard = () => {
 
             <div className=" flex flex-row justify-evenly">
               <button
-                className={` text-white px-4 py-2 rounded  mt-4 
+                className={` text-white px-4 py-2 rounded  mt-4   text-xs sm:text-base
                                 
                               ${theme === "Dark"
-                    ? "bg-green-800  hover:bg-green-600"
+                    ? "bg-green-800  hover:bg-grseen-600"
                     : "bg-green-600  hover:bg-green-800 "
                   }`}
                 onClick={handleticket}
@@ -889,7 +907,7 @@ const Dashboard = () => {
                 Approve Debt
               </button>
               <button
-                className={` text-white px-4 py-2 rounded mt-4
+                className={` text-white px-4 py-2 rounded mt-4  text-xs sm:text-base
                                   ${theme === "Dark"
                     ? "bg-red-800  hover:bg-red-600"
                     : "bg-red-600  hover:bg-red-800 "
@@ -1154,84 +1172,121 @@ const Dashboard = () => {
       )}
       {/* send Modal */}
 
-
       {sendModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-80">
-          <div className={` p-6 rounded-xl shadow w-96 
-                        ${theme === "Dark"
-              ? " bg-[#171941] "
-              : " bg-white "
-            }`
-          }>
-            <h2 className="text-lg font-bold mb-4 text-center">Confirm Sell </h2>
+          <div
+            className={`p-6 rounded-xl shadow w-96 mx-4
+        ${theme === "Dark" ? "bg-[#171941]" : "bg-white"}
+      `}
+          >
+            <h2 className="text-md sm:text-lg font-bold mb-4 text-center">
+              Confirm Sell
+            </h2>
 
-            <div className="mt-4 font-bold text-lg">
+            <div className="mt-4">
+              <label className="text-xs sm:text-sm font-medium text-gray-600">
+                Payment Method
+              </label>
+              <select
+                className={`w-3/4 p-3 border rounded 
+    focus:outline-none focus:ring-2 shadow-md text-black text-xs sm:text-base
+    ${paymentError ? "border-red-500 ring-red-300" : "border-gray-300 focus:ring-[#303133]"}`}
+                value={paymentMethod}
+                onChange={(e) => {
+                  setPaymentMethod(e.target.value);
+                  setPaymentError("");
+                }}
+              >
+                <option value="" disabled>
+                  -- Select Payment Method --
+                </option>
+                <option value="cash">Cash</option>
+                <option value="mpesa">Mpesa</option>
+              </select>
+              {paymentError && (
+                <p className="text-red-500 text-xs mt-1 font-medium">
+                  {paymentError}
+                </p>
+              )}
+
+
+
+            </div>
+
+            <div className="mt-4 font-bold text-md sm:text-lg">
               Total: Ksh {total.toFixed(2)}
             </div>
-            <div className="mt-4">
-              <div className="mt-4  font-bold text-lg">
-                Sold by {userAccountName}
-              </div>
 
+
+            <div className="mt-4 font-bold text-sm sm:text-lg">
+              Sold by {userAccountName}
             </div>
 
+            {/* 🔹 PAYMENT METHOD (HANDLED LIKE CATEGORY) */}
 
-            <div className=" flex flex-row justify-evenly">
+
+            <div className="flex flex-row justify-evenly mt-4">
+
+              {/* 🔒 MPESA BUTTON (DO NOT REMOVE — COMMENTED) */}
+              {/*
+        <button
+          className={`py-2 px-4 rounded text-xs sm:text-base
+            ${theme === "Dark"
+              ? "text-white bg-green-800 hover:bg-green-600"
+              : "bg-green-600 text-white hover:bg-green-800 shadow-lg"}
+          `}
+          onClick={() => setSendMpesa(true)}
+        >
+          Mpesa
+        </button>
+        
+        */}
+
+              {/* ✅ SELL */}
 
               <button
-                className={` py-2 px-4 mt-4 rounded 
-                  ${theme === "Dark"
-                    ? "text-white  bg-green-800  hover:bg-green-600   "
-                    : "bg-green-600 text-white   hover:bg-green-800 shadow-lg"
-                  }`}
-                onClick={() => setSendMpesa(true)}
-              >
-                Mpesa
-              </button>
-
-              <button
-                className={` text-white px-4 py-2 rounded  mt-4 
-                                
-                              ${theme === "Dark"
-                    ? "bg-green-800  hover:bg-green-600"
-                    : "bg-green-600  hover:bg-green-800 "
-                  }`}
-                onClick={handleSend}
+                className={`text-white px-4 py-2 rounded text-xs sm:text-base
+    ${theme === "Dark"
+                    ? "bg-green-800 hover:bg-green-600"
+                    : "bg-green-600 hover:bg-green-800"}
+  `}
+                onClick={handleConfirmSell}
               >
                 Sell
               </button>
+
+
+              {/* ❌ CANCEL */}
               <button
-                className={` text-white px-4 py-2 rounded mt-4
-                                  ${theme === "Dark"
-                    ? "bg-red-800  hover:bg-red-600"
-                    : "bg-red-600  hover:bg-red-800 "
-                  }`}
+                className={`text-white px-4 py-2 rounded text-xs sm:text-base
+            ${theme === "Dark"
+                    ? "bg-red-800 hover:bg-red-600"
+                    : "bg-red-600 hover:bg-red-800"}
+          `}
                 onClick={sendModalFun}
               >
                 Cancel
               </button>
             </div>
-
           </div>
         </div>
       )}
 
-
       {sendMpesa && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-0">
-          <div className={` p-6 rounded-xl shadow w-96 
+          <div className={` p-6 rounded-xl shadow w-96  mx-4
                         ${theme === "Dark"
               ? " bg-[#171941] "
               : " bg-white "
             }`
           }>
-            <h2 className="text-lg font-bold mb-4 text-center">Confirm Sell </h2>
+            <h2 className=" text-md sm:text-lg font-bold mb-4 text-center">Confirm Sell </h2>
 
-            <div className="mt-4 font-bold text-lg">
+            <div className="mt-4 font-bold  text-md sm:text-lg">
               Total: Ksh {total.toFixed(2)}
             </div>
             <div className="mt-4">
-              <label className="block text-sm font-medium text-gray-700 rounded-xl">
+              <label className="block text-xs font-medium text-gray-700 rounded-xl ">
                 Enter Phone Number
               </label>
               <input
@@ -1239,7 +1294,7 @@ const Dashboard = () => {
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
                 required
-                className="mt-1 w-full px-3 py-2 border rounded-md"
+                className="mt-1 w-full px-3 py-2 border rounded-md  text-sm sm:text-base"
                 placeholder=""
               />
             </div>
@@ -1247,7 +1302,7 @@ const Dashboard = () => {
 
             <div className=" flex flex-row justify-evenly">
               <button
-                className={` text-white px-4 py-2 rounded  mt-4 
+                className={` text-white px-4 py-2 rounded  mt-4   text-xs sm:text-base
                                 
                               ${theme === "Dark"
                     ? "bg-green-800  hover:bg-green-600"
@@ -1258,7 +1313,7 @@ const Dashboard = () => {
                 Sell
               </button>
               <button
-                className={` text-white px-4 py-2 rounded mt-4
+                className={` text-white px-4 py-2 rounded mt-4  text-xs sm:text-base
                                   ${theme === "Dark"
                     ? "bg-red-800  hover:bg-red-600"
                     : "bg-red-600  hover:bg-red-800 "
@@ -1272,6 +1327,9 @@ const Dashboard = () => {
           </div>
         </div>
       )}
+
+
+
       {/* Auto-Close Modals */}
       {sendModalSuccess && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-80">

@@ -315,7 +315,7 @@ const Debt = () => {
                     <aside className="w-full lg:w-1/4 p-6 border-r  shadow-xl rounded-lg h-auto sm:h-screen flex flex-col">
 
                         <div className="flex justify-between items-center mb-6">
-                            <h3 className="text-lg font-bold ">Employees </h3>
+                            <h3 className="text-sm sm:text-lg font-bold ">Employees </h3>
                         </div>
 
                         {/* Employees Section */}
@@ -324,19 +324,19 @@ const Debt = () => {
                                 <button
                                     key={index}
                                     onClick={() => handleEmployeeClick(employees.Name)}
-                                    className={`w-full flex justify-between items-center p-1 py-3 rounded shadow-lg
+                                    className={`w-full flex justify-between items-center p-1 py-3 rounded shadow-lg text-sm sm:text-base
                                   ${theme === "Dark"
                                             ? "  border border-blue-800  "
                                             : "bg-white hover:bg-blue-200 "
                                         }`}
                                 >
-                                    <p className="font-semibold text-sm">{employees.Name}</p>
+                                    <p className="font-semibold text-xs sm:text-sm">{employees.Name}</p>
                                 </button>
                             ))}
 
                             {!employees &&
                                 <div>
-                                    <div className=" justify-center flex mt-20">
+                                    <div className=" justify-center flex sm:mt-20">
                                         <FaUsers className={` text-4xl 
                                     
                     ${theme === "Dark"
@@ -348,7 +348,7 @@ const Debt = () => {
                                     </div>
                                     <div className=" justify-center flex">
 
-                                        <h1 className="text-lg mt-2">
+                                        <h1 className="text-md sm:text-lg mt-2">
                                             No Employee Added
                                         </h1>
                                     </div>
@@ -361,13 +361,20 @@ const Debt = () => {
 
 
                         <div className="flex justify-between items-center mb-6">
-                            <h3 className="text-lg font-bold mr-20 ">Customer Name</h3>
+                            <h3 className="text-sm sm:text-lg font-bold mr-20 ">Customer Name</h3>
                         </div>
 
 
                         {/* Ticket names */}
-                        <div className="grid grid-cols-1 gap-3 px-1 pt-2 overflow-y-auto"
+                        <div
+                            className="
+    grid grid-cols-1 gap-3 px-1 pt-2
+    overflow-y-auto
+    max-h-[60vh]      /* mobile */
+    sm:max-h-screen   /* PC */
+  "
                         >
+
                             {filteredTickets && [...filteredTickets]
                                 .sort((a, b) => b.Date - a.Date)   // newest first
                                 .map((ticket, index) => (
@@ -383,14 +390,14 @@ const Debt = () => {
                                                 : "bg-white hover:bg-blue-200 "
                                             }`}
                                     >
-                                        <p className="text-sm ">
+                                        <p className=" text-xs sm:text-sm ">
                                             {ticket.Name} ~ {new Date(ticket.Date).toLocaleString("en-GB")}
                                         </p>
 
 
                                         <div className="flex flex-row justify-around ">
                                             <a
-                                                className={`py-1 px-3 mx-2 rounded
+                                                className={`py-1 px-3 mx-2 rounded text-xs sm:text-base
                                             ${theme === "Dark"
                                                         ? "text-white  bg-blue-800  hover:bg-blue-600   "
                                                         : "bg-blue-600 text-white   hover:bg-blue-800"
@@ -407,8 +414,8 @@ const Debt = () => {
 
                             {!filteredTickets &&
                                 <div>
-                                    <div className=" justify-center flex mt-20">
-                                        <FaExclamationCircle className={` text-4xl 
+                                    <div className=" justify-center flex sm:mt-20">
+                                        <FaExclamationCircle className={` text-md sm:text-4xl 
                                        ${theme === "Dark"
                                                 ? " text-white"
                                                 : " text-black "
@@ -418,7 +425,7 @@ const Debt = () => {
                                     </div>
                                     <div className=" justify-center flex">
 
-                                        <h1 className="text-xl mt-2">
+                                        <h1 className="text-md sm:text-xl mt-2">
                                             Select Employee / No Debts
                                         </h1>
                                     </div>
@@ -433,7 +440,7 @@ const Debt = () => {
 
                     <section className="w-full h-screen flex flex-col">
                         <div className="flex justify-between items-center mb-6">
-                            <h3 className="text-lg font-bold m-5">Items </h3>
+                            <h3 className="text-sm sm:text-lg font-bold m-5">Items </h3>
                         </div>
 
                         {/* Items Table */}
@@ -445,22 +452,22 @@ const Debt = () => {
                                         : " bg-blue-600 text-white "
                                     }`}>
                                     <tr>
-                                        <th className={`border py-1 text-md 
+                                        <th className={`border py-1 text-xs sm:text-md 
                                        ${theme === "Dark"
                                                 ? "border-blue-800 "
                                                 : "border-gray-300 "
                                             }`}>#</th>
-                                        <th className={`border py-1 text-md 
+                                        <th className={`border py-1 text-xs sm:text-md 
                                        ${theme === "Dark"
                                                 ? "border-blue-800 "
                                                 : "border-gray-300 "
                                             }`}>Item</th>
-                                        <th className={`border py-1 text-md 
+                                        <th className={`border py-1 text-xs sm:text-md 
                                        ${theme === "Dark"
                                                 ? "border-blue-800 "
                                                 : "border-gray-300 "
                                             }`}>Unit</th>
-                                        <th className={`border py-1 text-md 
+                                        <th className={`border py-1 text-xs sm:text-md 
                                        ${theme === "Dark"
                                                 ? "border-blue-800 "
                                                 : "border-gray-300 "
@@ -472,7 +479,7 @@ const Debt = () => {
                                     {cart && cart
                                         .filter((item) => item.Name.toLowerCase().includes(searchQuery.toLowerCase())) // Filter items by search query
                                         .map((item, index) => (
-                                            <tr key={item.id} className={`text-sm  
+                                            <tr key={item.id} className={` text-xs sm:text-sm  
 
                                          ${theme === "Dark"
                                                     ? " hover:bg-blue-100 hover:text-black"
@@ -504,13 +511,13 @@ const Debt = () => {
                                 </tbody>
                             </table>
 
-                            <div className="mt-4 font-bold text-lg mx-20">
+                            <div className="mt-4 font-bold text-md sm:text-lg mx-20">
                                 Total: Ksh {total.toFixed(2)}
                             </div>
                             {cart1 &&
                                 <div className="flex justify-end">
                                     <button
-                                        className={`py-2 px-7 mt-4 rounded-lg mx-5
+                                        className={`py-2 px-7 mt-4 rounded-lg mx-5 text-xs sm:text-base
       ${theme === "Dark"
                                                 ? "text-white bg-green-800 hover:bg-green-600"
                                                 : "bg-green-600 text-white hover:bg-green-800 shadow-lg"
@@ -804,26 +811,26 @@ const Debt = () => {
             {/* send Modal */}
             {sendModal && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-80">
-                    <div className={` p-6 rounded-xl shadow w-96 
+                    <div className={` p-6 rounded-xl shadow w-96  mx-4
                         ${theme === "Dark"
                             ? " bg-[#171941] "
                             : " bg-white "
                         }`
                     }>
-                        <h2 className="text-lg font-bold mb-4 text-center">Confirm Sell </h2>
+                        <h2 className="text-md sm:text-lg font-bold mb-4 text-center">Confirm Sell </h2>
 
-                        <div className="mt-4 font-bold text-lg">
+                        <div className="mt-4 font-bold text-md sm:text-lg">
                             Total: Ksh{total.toFixed(2)}
                         </div>
                         <div className="mt-4">
-                            <div className="mt-4  font-bold text-lg">
+                            <div className="mt-4  font-bold text-sm sm:text-lg">
                                 Cleared by {userAccountName}
                             </div>
                         </div>
 
                         <div className=" flex flex-row justify-evenly">
                             <button
-                                className={` text-white px-5 py-2 rounded  mt-4 
+                                className={` text-white px-5 py-2 rounded  mt-4  text-xs sm:text-base
                                 
                               ${theme === "Dark"
                                         ? "bg-green-800  hover:bg-green-600"
@@ -834,7 +841,7 @@ const Debt = () => {
                                 Sell
                             </button>
                             <button
-                                className={` text-white px-4 py-2 rounded mt-4
+                                className={` text-white px-4 py-2 rounded mt-4 text-xs sm:text-base
                                   ${theme === "Dark"
                                         ? "bg-red-800  hover:bg-red-600"
                                         : "bg-red-600  hover:bg-red-800 "

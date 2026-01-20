@@ -548,13 +548,13 @@ const Header = () => {
                     : " text-black   bg-white border-b shadow-xl"
                     } flex justify-between items-center px-4 py-1  shadow-xl `}>
                     <button onClick={() => setMenuOpen(!menuOpen)} >
-                        <FaBars size={24} />
+                        <FaBars size={18} />
                     </button>
                     <div className="flex justify-center w-full">
-                        <img src="/logo.png" alt="logo" className="h-12" />
+                        <img src="/logo_safi.png" alt="logo" className="h-8" />
                     </div>
                     <div className="flex gap-2 items-center">
-                        <FaSearch size={20} className=" mr-3" />
+                        <FaSearch size={18} className=" mr-3" />
                     </div>
                 </div>
 
@@ -566,7 +566,7 @@ const Header = () => {
                             <div key={index} className={`border-b ${theme === "Dark" ? "bg-[#132962] text-white border-white" : "text-black border-blue-600"}`}>
                                 <button
                                     onClick={() => { setCurrentPage(item.name), setMenuOpen(false) }}
-                                    className={`flex items-center gap-2 text-md px-4 my-2 py-2 rounded-xl 
+                                    className={`flex items-center gap-2 text-xs px-4 my-2 py-2 rounded-xl 
                 ${currentPage === item.name
                                             ? `${theme === "Dark" ? "bg-gray-300 text-black" : "bg-blue-600 text-white"}`
                                             : `${theme === "Dark" ? "bg-[#132962] text-white" : "text-black bg-white "}`

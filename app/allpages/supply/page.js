@@ -203,8 +203,6 @@ const Suppliers = () => {
 
     };
 
-
-
     const [supplierEditID, setSupplierEditId] = useState()
 
     const supplierEditsetID = (id) => {
@@ -252,8 +250,6 @@ const Suppliers = () => {
 
     };
 
-
-
     const [supplierdeleteID, setSupplierDeleteId] = useState()
 
     const supplierDeletesetID = (id) => {
@@ -263,7 +259,6 @@ const Suppliers = () => {
         setSupplierDeleteId(id)
 
     }
-
 
     const deleteSupplier = () => {
 
@@ -335,8 +330,6 @@ const Suppliers = () => {
 
 
     };
-
-
 
 
     const [itemdeleteID, setItemDeleteId] = useState()
@@ -565,9 +558,9 @@ const Suppliers = () => {
             <aside className="w-full md:w-2/4 xl:w-1/3 p-4 border-r shadow-xl h-auto sm:min-h-screen flex flex-col overflow-auto">
 
                     <div className="flex justify-between items-center mb-6">
-                        <h3 className="text-lg font-bold mr-20 ">Supplier Name</h3>
+                        <h3 className="text-sm sm:text-lg font-bold mr-20 ">Supplier Name</h3>
                         <button
-                            className={`text-sm px-3 py-1 rounded 
+                            className={`text-sm px-3 py-1 rounded  text-xs sm:text-base
                                ${theme === "Dark"
                                     ? "text-white  bg-green-800  hover:bg-green-600   "
                                     : "bg-green-600 text-white   hover:bg-green-800"
@@ -587,17 +580,17 @@ const Suppliers = () => {
                                 key={index}
                                 style={{ borderRadius: 5 }}
                                 onClick={() => handleSupplierClick(supplier.Name)}
-                                className={`w-400 flex flex-row justify-between text-center p-2 rounded shadow-lg 
+                                className={`w-400 flex flex-row justify-between text-center p-2 rounded shadow-lg  
                                  ${theme === "Dark"
                                         ? "  border border-blue-800  "
                                         : "bg-white hover:bg-blue-200 "
                                     }`}
                             >
-                                <p className="font-semibold text-sm">{supplier.Name}</p>
+                                <p className="font-semibold text-xs sm:text-sm">{supplier.Name}</p>
 
                                 <div className="flex flex-row justify-around ">
                                     <a
-                                        className={` text-sm py-1 px-3 mx-2 rounded  
+                                        className={` text-xs sm:text-sm py-1 px-3 mx-2 rounded   
                                           ${theme === "Dark"
                                                 ? "text-white  bg-blue-800  hover:bg-blue-600   "
                                                 : "bg-blue-600 text-white   hover:bg-blue-800"
@@ -607,7 +600,7 @@ const Suppliers = () => {
                                         Edit
                                     </a>
                                     <a
-                                        className={` py-1 text-sm p px-3 rounded 
+                                        className={` py-1 text-xs sm:text-sm p px-3 rounded 
                                         
                                          ${theme === "Dark"
                                                 ? "text-white  bg-red-800  hover:bg-red-600 "
@@ -625,7 +618,7 @@ const Suppliers = () => {
 
                         {!suppliers &&
                             <div>
-                                <div className=" justify-center flex mt-20">
+                                <div className=" justify-center flex sm:mt-20">
                                     <FaTruck className={` text-3xl 
                                       ${theme === "Dark"
                                             ? " text-white"
@@ -635,7 +628,7 @@ const Suppliers = () => {
                                 </div>
                                 <div className=" justify-center flex">
 
-                                    <h1 className="text-xl mt-2">
+                                    <h1 className="text-md sm:text-xl mt-2">
                                         No Suppliers Added
                                     </h1>
                                 </div>
@@ -647,11 +640,12 @@ const Suppliers = () => {
                 <aside className="w-full md:w-1/4 xl:w-1/4 p-4 border-r shadow-md h-auto sm:min-h-screen flex flex-col overflow-auto">
 
                     <div className="flex justify-between items-center mb-6">
-                        <h3 className="text-lg font-bold ">Date </h3>
+                        <h3 className="text-sm sm:text-lg font-bold ">Date </h3>
                     </div>
 
                     {/* Date Section */}
-                    <div className="space-y-2 flex-1 overflow-y-auto">
+                    <div className="space-y-2 flex-1  overflow-y-auto max-h-[60vh]        /* 📱 mobile scroll */
+    sm:max-h-none sm:overflow-visible ">
                         {filteredDates && filteredDates.map((date, index) => (
                             <button
                                 key={index}
@@ -662,14 +656,14 @@ const Suppliers = () => {
                                         : "bg-white hover:bg-blue-200 "
                                     }`}
                             >
-                                <p className=" font-semibold text-sm">{new Date(date).toLocaleDateString()}</p>
+                                <p className=" font-semibold text-xs sm:text-sm">{new Date(date).toLocaleDateString()}</p>
                             </button>
                         ))}
 
 
                         {!filteredDates &&
                             <div>
-                                <div className=" justify-center flex mt-20">
+                                <div className=" justify-center flex sm:mt-20">
                                     <FaClock className={`text-3xl 
                                     ${theme === "Dark"
                                             ? " text-white"
@@ -680,7 +674,7 @@ const Suppliers = () => {
                                 </div>
                                 <div className=" justify-center flex">
 
-                                    <h1 className="text-lg mt-2">
+                                    <h1 className="text-md sm:text-lg mt-2">
                                         Choose Supplier / No received Date
                                     </h1>
                                 </div>
@@ -694,14 +688,14 @@ const Suppliers = () => {
 
                 <section className="w-full md:w-3/4 xl:w-2/4 min-h-screen flex flex-col overflow-auto">
 
-                    <div className="flex justify-between items-center mb-3">
-                        <h3 className="text-lg font-bold m-5">Items </h3>
+                    <div className="flex justify-between items-center mb-1">
+                        <h3 className="text-sm sm:text-lg font-bold m-5">Items </h3>
                     </div>
 
                     <div className="flex justify-between items-center mb-4">
                         {/* Search Bar */}
                         <button
-                            className={`text-sm px-4 py-2 mx-3 rounded  
+                            className={`text-sm px-4 py-2 mx-3 rounded   text-xs sm:text-base
                              ${theme === "Dark"
                                     ? "text-white  bg-green-800  hover:bg-green-600   "
                                     : "bg-green-600 text-white   hover:bg-green-800"
@@ -742,33 +736,33 @@ const Suppliers = () => {
                                 }`}
                             >
                                 <tr>
-                                    <th className={`border  px-4 py-1 text-md
+                                    <th className={`border  px-4 py-1 text-xs sm:text-md
                                                                          ${theme === "Dark"
                                             ? "border-blue-800 "
                                             : "border-gray-300 "
                                         }`}
                                     >#</th>
-                                    <th className={`border px-4 py-1 text-md 
+                                    <th className={`border px-4 py-1 text-xs sm:text-md 
                                                                         ${theme === "Dark"
                                             ? "border-blue-800 "
                                             : "border-gray-300 "
                                         }`}>Item</th>
-                                    <th className={`border  px-4 py-1  text-md 
+                                    <th className={`border  px-4 py-1  text-xs sm:text-md 
                                                                         ${theme === "Dark"
                                             ? "border-blue-800 "
                                             : "border-gray-300 "
                                         }`}>Unit</th>
-                                    <th className={`border  px-4 py-1   text-md 
+                                    <th className={`border  px-4 py-1   text-xs sm:text-md 
                                                                         ${theme === "Dark"
                                             ? "border-blue-800 "
                                             : "border-gray-300 "
                                         }`}>Price</th>
-                                    <th className={`border  px-4 py-1  text-md 
+                                    <th className={`border  px-4 py-1  text-xs sm:text-md 
                                                                         ${theme === "Dark"
                                             ? "border-blue-800 "
                                             : "border-gray-300 "
                                         }`}>Total</th>
-                                    <th className={`border  px-4 py-1  text-md 
+                                    <th className={`border  px-4 py-1  text-xs sm:text-md 
                                                                         ${theme === "Dark"
                                             ? "border-blue-800 "
                                             : "border-gray-300 "
@@ -779,43 +773,43 @@ const Suppliers = () => {
                                 {filteredItems && filteredItems
                                     .filter((item) => item.Name.toLowerCase().includes(searchQuery.toLowerCase())) // Filter items by search query
                                     .map((item, index) => (
-                                        <tr key={item.id} className={`text-sm
+                                        <tr key={item.id} className={`text-xs sm:text-sm
                                            ${theme === "Dark"
                                                 ? " hover:bg-blue-100 hover:text-black   "
                                                 : " bg-white border border-gray-300 hover:bg-blue-100   "
                                             }`}>
-                                            <td className={`text-sm px-4 py-2 text-center
+                                            <td className={`text-xs sm:text-sm px-4 py-2 text-center
                                                ${theme === "Dark"
                                                     ? "border-blue-800 "
                                                     : "border-gray-300 border"
                                                 }`}>{index + 1}</td>
-                                            <td className={`text-sm  px-4 py-2 text-center 
+                                            <td className={`text-xs sm:text-sm  px-4 py-2 text-center 
                                               ${theme === "Dark"
                                                     ? "border-blue-800 "
                                                     : "border-gray-300 border"
                                                 }`}>{item.Name}</td>
-                                            <td className={`text-sm px-4 py-2 text-center
+                                            <td className={`text-xs sm:text-sm px-4 py-2 text-center
                                                ${theme === "Dark"
                                                     ? "border-blue-800 "
                                                     : "border-gray-300 border"
                                                 }`}>{item.Stock}</td>
-                                            <td className={`text-sm px-4 py-2 text-center
+                                            <td className={`text-xs sm:text-sm px-4 py-2 text-center
                                                ${theme === "Dark"
                                                     ? "border-blue-800 "
                                                     : "border-gray-300 border"
                                                 }`}>{item.Price}</td>
-                                            <td className={`text-sm px-4 py-2 text-center
+                                            <td className={`text-xs sm:text-sm px-4 py-2 text-center
                                                ${theme === "Dark"
                                                     ? "border-blue-800 "
                                                     : "border-gray-300 border"
                                                 }`}>{item.Total}</td>
-                                            <td className={`text-sm px-4 py-2  flex flex-row justify-evenly 
+                                            <td className={`text-xs sm:text-sm px-4 py-2  flex flex-row justify-evenly 
                                                ${theme === "Dark"
                                                     ? "border-blue-800 "
                                                     : "border-gray-300 border"
                                                 }`}>
                                                 <button
-                                                    className={` py-1 px-4 rounded
+                                                    className={` py-1 px-4 rounded text-xs sm:text-base
                                                 
                                                       ${theme === "Dark"
                                                             ? "text-white  bg-blue-800  hover:bg-blue-600   "
@@ -826,7 +820,7 @@ const Suppliers = () => {
                                                     Edit
                                                 </button>
                                                 <button
-                                                    className={` py-1 px-3 rounded 
+                                                    className={` py-1 px-3 rounded  text-xs sm:text-base
                                                        ${theme === "Dark"
                                                             ? "text-white  bg-red-800  hover:bg-red-600 "
                                                             : "bg-red-600 text-white  hover:bg-red-800  "
@@ -842,7 +836,7 @@ const Suppliers = () => {
                         </table>
                         {!filteredItems &&
                             <div>
-                                <div className=" justify-center flex mt-20">
+                                <div className=" justify-center flex sm:mt-20 mt-10">
                                     <FaBoxOpen className={` text-4xl 
                                 ${theme === "Dark"
                                             ? " text-white"
@@ -852,7 +846,7 @@ const Suppliers = () => {
                                 </div>
                                 <div className=" justify-center flex">
 
-                                    <h1 className="text-xl mt-2">
+                                    <h1 className="text-md sm:text-xl mt-2">
                                         Choose Date / No Items Recieved This Day
                                     </h1>
                                 </div>
@@ -868,13 +862,13 @@ const Suppliers = () => {
 
             {supplyModal && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-80">
-                    <div className={` p-6 rounded-xl shadow w-96 
+                    <div className={` p-6 rounded-xl shadow w-96  mx-4
                         ${theme === "Dark"
                             ? " bg-[#171941] "
                             : " bg-white "
                         }`
                     }>
-                        <h2 className="text-lg font-bold mb-4 text-center">Add Supplier</h2>
+                        <h2 className="text-md sm:text-lg font-bold mb-4 text-center">Add Supplier</h2>
 
 
                         <div className="space-y-3">
@@ -882,7 +876,7 @@ const Suppliers = () => {
                                 <input
                                     type="text"
                                     placeholder="Name"
-                                    className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md"
+                                    className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md text-sm sm:text-base"
                                     style={{ color: "#000000" }}
                                     value={supplyName}
                                     onChange={(e) => setSupplyName(e.target.value)}
@@ -894,7 +888,7 @@ const Suppliers = () => {
                                 <input
                                     type="email"
                                     placeholder="Email"
-                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md"
+                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md text-sm sm:text-base"
                                     style={{ color: "#000000" }}
                                     value={supplyEmail}
                                     onChange={(e) => setSupplyEmail(e.target.value)}
@@ -906,7 +900,7 @@ const Suppliers = () => {
                                 <input
                                     type="number"
                                     placeholder="Phone"
-                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md"
+                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md text-sm sm:text-base"
                                     style={{ color: "#000000" }}
                                     value={supplyPhone}
                                     onChange={(e) => setSupplyPhone(e.target.value)}
@@ -919,7 +913,7 @@ const Suppliers = () => {
                                 <input
                                     type="text"
                                     placeholder="Location"
-                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md"
+                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md text-sm sm:text-base"
                                     style={{ color: "#000000" }}
                                     value={supplyLocation}
                                     onChange={(e) => setSupplyLocation(e.target.value)}
@@ -931,7 +925,7 @@ const Suppliers = () => {
 
                         <div className=" flex flex-row justify-evenly mt-1">
                             <button
-                                className={` text-white px-4 py-2 rounded  mt-4 
+                                className={` text-white px-4 py-2 rounded  mt-4  text-xs sm:text-base
                                 
                               ${theme === "Dark"
                                         ? "bg-green-800  hover:bg-green-600"
@@ -942,7 +936,7 @@ const Suppliers = () => {
                                 Add
                             </button>
                             <button
-                                className={` text-white px-4 py-2 rounded mt-4
+                                className={` text-white px-4 py-2 rounded mt-4 text-xs sm:text-base
                                   ${theme === "Dark"
                                         ? "bg-red-800  hover:bg-red-600"
                                         : "bg-red-600  hover:bg-red-800 "
@@ -960,13 +954,13 @@ const Suppliers = () => {
             {/** Edit Supplier*/}
             {supplyModalEdit && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-80">
-                    <div className={` p-6 rounded-xl shadow w-96 
+                    <div className={` p-6 rounded-xl shadow w-96  mx-4
                         ${theme === "Dark"
                             ? " bg-[#171941] "
                             : " bg-white "
                         }`
                     }>
-                        <h2 className="text-lg font-bold mb-4 text-center">Edit Supplier</h2>
+                        <h2 className=" text-md sm:text-lg font-bold mb-4 text-center">Edit Supplier</h2>
 
 
                         <div className="space-y-3">
@@ -974,7 +968,7 @@ const Suppliers = () => {
                                 <input
                                     type="text"
                                     placeholder="Name"
-                                    className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md"
+                                    className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md text-sm sm:text-base"
                                     style={{ color: "#000000" }}
                                     value={supplyName}
                                     onChange={(e) => setSupplyName(e.target.value)}
@@ -986,7 +980,7 @@ const Suppliers = () => {
                                 <input
                                     type="email"
                                     placeholder="Email"
-                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md"
+                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md text-sm sm:text-base"
                                     style={{ color: "#000000" }}
                                     value={supplyEmail}
                                     onChange={(e) => setSupplyEmail(e.target.value)}
@@ -998,7 +992,7 @@ const Suppliers = () => {
                                 <input
                                     type="number"
                                     placeholder="Phone"
-                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md"
+                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md text-sm sm:text-base"
                                     style={{ color: "#000000" }}
                                     value={supplyPhone}
                                     onChange={(e) => setSupplyPhone(e.target.value)}
@@ -1011,7 +1005,7 @@ const Suppliers = () => {
                                 <input
                                     type="text"
                                     placeholder="Location"
-                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md"
+                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md text-sm sm:text-base"
                                     style={{ color: "#000000" }}
                                     value={supplyLocation}
                                     onChange={(e) => setSupplyLocation(e.target.value)}
@@ -1023,7 +1017,7 @@ const Suppliers = () => {
 
                         <div className=" flex flex-row justify-evenly">
                             <button
-                                className={` text-white px-4 py-2 rounded  mt-4 
+                                className={` text-white px-4 py-2 rounded  mt-4  text-xs sm:text-base
                                 
                               ${theme === "Dark"
                                         ? "bg-green-800  hover:bg-green-600"
@@ -1034,7 +1028,7 @@ const Suppliers = () => {
                                 Edit
                             </button>
                             <button
-                                className={` text-white px-4 py-2 rounded mt-4
+                                className={` text-white px-4 py-2 rounded mt-4 text-xs sm:text-base
                                   ${theme === "Dark"
                                         ? "bg-red-800  hover:bg-red-600"
                                         : "bg-red-600  hover:bg-red-800 "
@@ -1052,21 +1046,21 @@ const Suppliers = () => {
             {/** Delete Supplier*/}
             {supplyModalDelete && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-80">
-                    <div className={` p-6 rounded-xl shadow w-96 
+                    <div className={` p-6 rounded-xl shadow w-96  mx-4
                         ${theme === "Dark"
                             ? " bg-[#171941] "
                             : " bg-white "
                         }`
                     }>
-                        <h2 className="text-lg font-bold mb-4 text-center">Delete Supplier</h2>
+                        <h2 className="text-md sm:text-lg font-bold mb-4 text-center">Delete Supplier</h2>
 
-                        <div className="mt-4 font-semibold text-md">
+                        <div className="mt-4 font-semibold text-sm sm:text-md">
                             Are you sure you want to delete this Supplier?
                         </div>
 
                         <div className=" flex flex-row justify-evenly">
                             <button
-                                className={` text-white px-4 py-2 rounded  mt-4 
+                                className={` text-white px-4 py-2 rounded  mt-4   text-xs sm:text-base
                                 
                               ${theme === "Dark"
                                         ? "bg-green-800  hover:bg-green-600"
@@ -1077,7 +1071,7 @@ const Suppliers = () => {
                                 Ok
                             </button>
                             <button
-                                className={` text-white px-4 py-2 rounded mt-4
+                                className={` text-white px-4 py-2 rounded mt-4 text-xs sm:textbase
                                   ${theme === "Dark"
                                         ? "bg-red-800  hover:bg-red-600"
                                         : "bg-red-600  hover:bg-red-800 "
@@ -1096,20 +1090,20 @@ const Suppliers = () => {
 
             {itemModal && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-80">
-                    <div className={` p-6 rounded-xl shadow w-96 
+                    <div className={` p-6 rounded-xl shadow w-96  mx-4
                         ${theme === "Dark"
                             ? " bg-[#171941] "
                             : " bg-white "
                         }`
                     }>
-                        <h2 className="text-lg font-bold mb-4 text-center">Add Item</h2>
+                        <h2 className="text-sm sm:text-lg font-bold mb-4 text-center">Add Item</h2>
 
                         <div className="space-y-3">
                             <div className="relative">
                                 <input
                                     type="text"
                                     placeholder="Item Name"
-                                    className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md"
+                                    className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md text-sm sm:text-base"
                                     style={{ color: "#000000" }}
                                     value={itemName}
                                     onChange={(e) => setItemName(e.target.value)}
@@ -1121,7 +1115,7 @@ const Suppliers = () => {
 
 
                                 <select
-                                    className="border p-3 rounded my -3 shadow text-black"
+                                    className="border p-3 rounded my -3 shadow text-black text-sm sm:text-base"
                                     value={ItemSupplyId}
                                     onChange={(e) => setItemSupplyId(e.target.value)}
                                 >
@@ -1141,7 +1135,7 @@ const Suppliers = () => {
                                 <input
                                     type="number"
                                     placeholder="Price @ Each "
-                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md"
+                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md text-sm sm:text-base"
                                     style={{ color: "#000000" }}
                                     value={itemPrice}
                                     onChange={(e) => setItemPrice(e.target.value)}
@@ -1153,7 +1147,7 @@ const Suppliers = () => {
                                 <input
                                     type="number"
                                     placeholder="Stock Received"
-                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md"
+                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md text-sm sm:text-base"
                                     style={{ color: "#000000" }}
                                     value={itemStock}
                                     onChange={(e) => setItemStock(e.target.value)}
@@ -1165,7 +1159,7 @@ const Suppliers = () => {
                                 <input
                                     type="number"
                                     placeholder="Total Amount "
-                                    className=" w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md"
+                                    className=" w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md text-sm sm:text-base"
                                     style={{ color: "#000000" }}
                                     value={itemAmount}
                                     onChange={(e) => setItemAmount(e.target.value)}
@@ -1178,7 +1172,7 @@ const Suppliers = () => {
 
                         <div className=" flex flex-row justify-evenly mt-1">
                             <button
-                                className={` text-white px-4 py-2 rounded  mt-4 
+                                className={` text-white px-4 py-2 rounded  mt-4  text-xs sm:text-base
                                 
                               ${theme === "Dark"
                                         ? "bg-green-800  hover:bg-green-600"
@@ -1189,8 +1183,8 @@ const Suppliers = () => {
                                 Add
                             </button>
                             <button
-                                className={` text-white px-4 py-2 rounded mt-4
-                                  ${theme === "Dark"
+                                className={` text-white px-4 py-2 rounded mt-4 text-xs sm:text-base
+                                  ${theme === "Dark" 
                                         ? "bg-red-800  hover:bg-red-600"
                                         : "bg-red-600  hover:bg-red-800 "
                                     }`}
@@ -1208,13 +1202,13 @@ const Suppliers = () => {
             {/**Edit Item */}
             {itemModalEdit && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-10">
-                    <div className={` p-6 rounded-xl shadow w-96 
+                    <div className={` p-6 rounded-xl shadow w-96  mx-4
                         ${theme === "Dark"
                             ? " bg-[#171941] "
                             : " bg-white "
                         }`
                     }>
-                        <h2 className="text-lg font-bold mb-4 text-center">Edit Item</h2>
+                        <h2 className=" text-md sm:text-lg font-bold mb-4 text-center">Edit Item</h2>
 
 
                         <div className="space-y-3">
@@ -1222,7 +1216,7 @@ const Suppliers = () => {
                                 <input
                                     type="text"
                                     placeholder="Item Name"
-                                    className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md"
+                                    className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md text-sm sm:text-base"
                                     style={{ color: "#000000" }}
                                     value={itemName}
                                     onChange={(e) => setItemName(e.target.value)}
@@ -1234,7 +1228,7 @@ const Suppliers = () => {
 
 
                                 <select
-                                    className="border p-3 rounded my -3 shadow text-black"
+                                    className="border p-3 rounded my -3 shadow text-black text-sm sm:text-base"
                                     value={ItemSupplyId}
                                     onChange={(e) => setItemSupplyId(e.target.value)}
                                 >
@@ -1254,7 +1248,7 @@ const Suppliers = () => {
                                 <input
                                     type="number"
                                     placeholder="Price @ Each "
-                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md"
+                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md text-sm sm:text-base"
                                     style={{ color: "#000000" }}
                                     value={itemPrice}
                                     onChange={(e) => setItemPrice(e.target.value)}
@@ -1266,7 +1260,7 @@ const Suppliers = () => {
                                 <input
                                     type="number"
                                     placeholder="Stock Received"
-                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md"
+                                    className=" p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md text-sm sm:text-base"
                                     style={{ color: "#000000" }}
                                     value={itemStock}
                                     onChange={(e) => setItemStock(e.target.value)}
@@ -1278,7 +1272,7 @@ const Suppliers = () => {
                                 <input
                                     type="number"
                                     placeholder="Total Amount "
-                                    className=" w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md"
+                                    className=" w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#303133]  pl-12 shadow-md text-sm sm:text-base"
                                     style={{ color: "#000000" }}
                                     value={itemAmount}
                                     onChange={(e) => setItemAmount(e.target.value)}
@@ -1291,7 +1285,7 @@ const Suppliers = () => {
 
                         <div className=" flex flex-row justify-evenly">
                             <button
-                                className={` text-white px-4 py-2 rounded  mt-4 
+                                className={` text-white px-4 py-2 rounded  mt-4  text-xs sm:text-base
                                 
                               ${theme === "Dark"
                                         ? "bg-green-800  hover:bg-green-600"
@@ -1302,7 +1296,7 @@ const Suppliers = () => {
                                 Edit
                             </button>
                             <button
-                                className={` text-white px-4 py-2 rounded mt-4
+                                className={` text-white px-4 py-2 rounded mt-4 text-xs sm:text-base
                                   ${theme === "Dark"
                                         ? "bg-red-800  hover:bg-red-600"
                                         : "bg-red-600  hover:bg-red-800 "
@@ -1313,7 +1307,7 @@ const Suppliers = () => {
                             </button>
                         </div>
 
-                    </div>
+                    </div>  
                 </div>
             )}
 
@@ -1321,21 +1315,21 @@ const Suppliers = () => {
             {/**delete Item */}
             {itemModalDelete && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-10">
-                    <div className={` p-6 rounded-xl shadow w-96 
+                    <div className={` p-6 rounded-xl shadow w-96 mx-4
                         ${theme === "Dark"
                             ? " bg-[#171941] "
                             : " bg-white "
                         }`
                     }>
-                        <h2 className="text-lg font-bold mb-4 text-center">Delete Item</h2>
+                        <h2 className="text-md sm:text-lg font-bold mb-4 text-center">Delete Item</h2>
 
-                        <div className="mt-4 font-semibold text-md">
+                        <div className="mt-4 font-semibold text-sm sm:text-md">
                             Are you sure you want to delete this item?
                         </div>
 
                         <div className=" flex flex-row justify-evenly">
                             <button
-                                className={` text-white px-4 py-2 rounded  mt-4 
+                                className={` text-white px-4 py-2 rounded  mt-4 text-xs sm:text-base
                                 
                               ${theme === "Dark"
                                         ? "bg-green-800  hover:bg-green-600"
@@ -1346,7 +1340,7 @@ const Suppliers = () => {
                                 Ok
                             </button>
                             <button
-                                className={` text-white px-4 py-2 rounded mt-4
+                                className={` text-white px-4 py-2 rounded mt-4 text-xs sm:text-base
                                   ${theme === "Dark"
                                         ? "bg-red-800  hover:bg-red-600"
                                         : "bg-red-600  hover:bg-red-800 "
@@ -1364,8 +1358,8 @@ const Suppliers = () => {
             {/* Auto-Close Modals */}
             {addSupplierModalsuccess && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-80">
-                    <div className={` p-6 rounded-xl 
-                    
+                    <div className={` p-6 rounded-xl  
+                     
                      ${theme === "Dark"
                             ? " bg-[#171941] "
                             : " bg-white shadow-lg "

@@ -288,7 +288,7 @@ const Ticket = () => {
                     <aside className="w-full lg:w-1/4 p-6 border-r  shadow-xl rounded-lg h-auto sm:h-screen flex flex-col">
 
                         <div className="flex justify-between items-center mb-6">
-                            <h3 className="text-lg font-bold ">Employees </h3>
+                            <h3 className=" text-sm sm:text-lg font-bold ">Employees </h3>
                         </div>
 
                         {/* Employees Section */}
@@ -297,13 +297,13 @@ const Ticket = () => {
                                 <button
                                     key={index}
                                     onClick={() => handleEmployeeClick(employees.Name)}
-                                    className={`w-full flex justify-between items-center p-1 py-3 rounded shadow-lg
+                                    className={`w-full flex justify-between items-center p-1 py-3 rounded shadow-lg 
                                   ${theme === "Dark"
                                             ? "  border border-blue-800  "
                                             : "bg-white hover:bg-blue-200 "
                                         }`}
                                 >
-                                    <p className="font-semibold text-sm">{employees.Name}</p>
+                                    <p className="font-semibold  text-xs sm:text-sm">{employees.Name}</p>
                                 </button>
                             ))}
 
@@ -334,13 +334,21 @@ const Ticket = () => {
 
 
                         <div className="flex justify-between items-center mb-6">
-                            <h3 className="text-lg font-bold mr-20 ">Receipt Names</h3>
+                            <h3 className=" text-sm  sm:text-lg font-bold mr-20 ">Receipt Names</h3>
                         </div>
 
 
                         {/* Ticket names */}
-                        <div className="grid grid-cols-1 gap-3 px-1 pt-2 overflow-y-auto"
+                        <div
+                            className="
+    grid grid-cols-1 gap-3 px-1 pt-2
+    overflow-y-auto
+    max-h-[60vh]      /* mobile */
+    sm:max-h-screen   /* PC */
+  "
                         >
+
+
                             {filteredTickets && [...filteredTickets]
                                 .sort((a, b) => b.Date - a.Date)   // newest first
                                 .map((ticket, index) => (
@@ -356,14 +364,14 @@ const Ticket = () => {
                                                 : "bg-white hover:bg-blue-200 "
                                             }`}
                                     >
-                                        <p className="text-sm">
+                                        <p className="text-xs  sm:text-sm">
                                             {ticket.CashSale} ~ {new Date(ticket.Date).toLocaleString("en-GB")}
                                         </p>
 
 
                                         <div className="flex flex-row justify-around ">
                                             <a
-                                                className={`py-1 px-3 mx-2 rounded
+                                                className={`py-1 px-3 mx-2 rounded text-xs  sm:text-base
                                             ${theme === "Dark"
                                                         ? "text-white  bg-blue-800  hover:bg-blue-600   "
                                                         : "bg-blue-600 text-white   hover:bg-blue-800"
@@ -380,7 +388,7 @@ const Ticket = () => {
 
                             {!filteredTickets &&
                                 <div>
-                                    <div className=" justify-center flex mt-20">
+                                    <div className=" justify-center flex sm:mt-20">
                                         < FaReceipt className={` text-4xl 
                                        ${theme === "Dark"
                                                 ? " text-white"
@@ -391,7 +399,7 @@ const Ticket = () => {
                                     </div>
                                     <div className=" justify-center flex">
 
-                                        <h1 className="text-xl mt-2">
+                                        <h1 className=" text-md sm:text-xl text-sm  mt-2">
                                             Select Employee / No receipt
                                         </h1>
                                     </div>
@@ -406,7 +414,7 @@ const Ticket = () => {
 
                     <section className="w-full h-screen flex flex-col">
                         <div className="flex justify-between items-center mb-6">
-                            <h3 className="text-lg font-bold m-5">Items </h3>
+                            <h3 className="text-md  sm:text-lg font-bold m-5">Items </h3>
                         </div>
 
                         {/* Items Table */}
@@ -418,22 +426,22 @@ const Ticket = () => {
                                         : " bg-blue-600 text-white "
                                     }`}>
                                     <tr>
-                                        <th className={`border py-1 text-md 
+                                        <th className={`border py-1 text-xs  sm:text-md 
                                        ${theme === "Dark"
                                                 ? "border-blue-800 "
                                                 : "border-gray-300 "
                                             }`}>#</th>
-                                        <th className={`border py-1 text-md 
+                                        <th className={`border py-1 text-xs  sm:text-md 
                                        ${theme === "Dark"
                                                 ? "border-blue-800 "
                                                 : "border-gray-300 "
                                             }`}>Item</th>
-                                        <th className={`border py-1 text-md 
+                                        <th className={`border py-1 text-xs  sm:text-md 
                                        ${theme === "Dark"
                                                 ? "border-blue-800 "
                                                 : "border-gray-300 "
                                             }`}>Unit</th>
-                                        <th className={`border py-1 text-md 
+                                        <th className={`border py-1 text-xs 
                                        ${theme === "Dark"
                                                 ? "border-blue-800 "
                                                 : "border-gray-300 "
@@ -445,7 +453,7 @@ const Ticket = () => {
                                     {cart && cart
                                         .filter((item) => item.Name.toLowerCase().includes(searchQuery.toLowerCase())) // Filter items by search query
                                         .map((item, index) => (
-                                            <tr key={item.id} className={`text-sm  
+                                            <tr key={item.id} className={`text-xs  sm:text-sm  
 
                                          ${theme === "Dark"
                                                     ? " hover:bg-blue-100 hover:text-black"
@@ -477,7 +485,7 @@ const Ticket = () => {
                                 </tbody>
                             </table>
 
-                            <div className="mt-4 font-bold text-lg mx-20">
+                            <div className="mt-4 font-bold text-sm  sm:text-lg mx-20">
                                 Total: Ksh {total.toFixed(2)}
                             </div>
                         </div>

@@ -135,6 +135,27 @@ const Reports = () => {
             },
         ],
     });
+
+    const [dataPaymentOverTime, setDataPaymentOverTime] = useState({
+        labels: [], // dynamic based on activeTab
+        datasets: [
+            {
+                label: "Mpesa",
+                data: [],
+                borderColor: "#22c55e",
+                backgroundColor: "rgba(34,197,94,0.3)",
+            },
+            {
+                label: "Cash",
+                data: [],
+                borderColor: "#3b82f6",
+                backgroundColor: "rgba(59,130,246,0.3)",
+            },
+        ],
+    });
+
+
+
     const [dataEmployeeSales, setDataEmployeeSales] = useState({
         labels: [],
         datasets: [
@@ -227,6 +248,31 @@ const Reports = () => {
         let totalSalesLocal = 0;
         let label = [];
 
+        let paymentOverTime = {
+            Mpesa: [],
+            Cash: [],
+        };
+
+        // Initialize based on activeTab
+        switch (activeTab) {
+            case "year":
+                paymentOverTime.Mpesa = new Array(12).fill(0);
+                paymentOverTime.Cash = new Array(12).fill(0);
+                break;
+            case "month":
+                paymentOverTime.Mpesa = new Array(5).fill(0); // 5 weeks max
+                paymentOverTime.Cash = new Array(5).fill(0);
+                break;
+            case "week":
+                paymentOverTime.Mpesa = new Array(7).fill(0);
+                paymentOverTime.Cash = new Array(7).fill(0);
+                break;
+            case "day":
+                paymentOverTime.Mpesa = new Array(24).fill(0); // hours
+                paymentOverTime.Cash = new Array(24).fill(0);
+                break;
+        }
+
         cart.forEach((item) => {
             if (!item.Date || !item.EmployeeID || !item.Total || !item.Cart) return;
 
@@ -238,6 +284,32 @@ const Reports = () => {
 
             transactionCount += 1;
             totalSalesLocal += item.Total;
+
+            // Normalize payment method
+            let method = (item.Payment || "Cash").toString().toLowerCase();
+
+            if (method === "mpesa" || method === "m-pesa") method = "Mpesa";
+            else method = "Cash"; // anything else goes under Cash
+
+            let index = 0;
+
+            switch (activeTab) {
+                case "year":
+                    index = itemDate.getMonth(); // Jan=0 … Dec=11
+                    break;
+                case "month":
+                    index = Math.floor((itemDate.getDate() - 1) / 7); // week 0-4
+                    break;
+                case "week":
+                    index = itemDate.getDay(); // Sun=0 … Sat=6
+                    break;
+                case "day":
+                    index = itemDate.getHours(); // 0-23
+                    break;
+            }
+
+            paymentOverTime[method][index] += item.Total;
+
 
             // ===== SALES OVER TIME (ACTIVE TAB) =====
             switch (activeTab) {
@@ -343,6 +415,21 @@ const Reports = () => {
                     data: Object.values(categorySales),
                 }],
             },
+            dataPaymentOverTime: {
+                labels:
+                    activeTab === "year"
+                        ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+                        : activeTab === "month"
+                            ? ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5"]
+                            : activeTab === "week"
+                                ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+                                : Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, "0")),
+                datasets: [
+                    { label: "Mpesa", data: paymentOverTime.Mpesa, borderColor: "#22c55e", backgroundColor: "rgba(34,197,94,0.3)" },
+                    { label: "Cash", data: paymentOverTime.Cash, borderColor: "#3b82f6", backgroundColor: "rgba(59,130,246,0.3)" },
+                ]
+            },
+
 
             itemSales: Object.values(itemSalesMap),
 
@@ -394,6 +481,7 @@ const Reports = () => {
                 setDataEmployeeSales(analyticsData.dataEmployeeSales);
                 setItemSalesArray(analyticsData.itemSales);
                 setDataCategories(analyticsData.dataCategories);
+                setDataPaymentOverTime(analyticsData.dataPaymentOverTime);
 
                 // NEW
                 setTransactionCount(analyticsData.transactionCount);
@@ -457,7 +545,7 @@ const Reports = () => {
         },
     ];
 
-    const [activeGraph, setActiveGraph] = useState("time"); // "time" or "hour"
+    const [activeGraph, setActiveGraph] = useState("payment"); // "time" or "hour"
     const [activeView, setActiveView] = useState("pie"); // "pie" or "table"
 
     const [open, setOpen] = useState(false);
@@ -543,69 +631,127 @@ const Reports = () => {
         doc.save(`${fileName}.pdf`);
     };
 
-
     // XLSX Download for Sales
     const downloadSalesExcel = () => {
-        if (!dataSalesOverTime || !dataSalesPerHour) return;
+        // Ensure all possible datasets are present
+        if (!dataSalesOverTime || !dataSalesPerHour || !dataPaymentOverTime) return;
 
-        const isTime = activeGraph === "time";
-        const data = isTime ? dataSalesOverTime : dataSalesPerHour;
-
-        const headers = ["Label", "Sales"];
-        const rows = data.labels.map((label, i) => [
-            label,
-            data.datasets[0].data[i]
-        ]);
+        let headers = [];
+        let rows = [];
+        let reportTitle = "";
+        let fileNameBase = "";
 
         const today = new Date();
         const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
         const formattedTime = today.toLocaleTimeString();
 
+        // 1. Determine Data Structure based on Active Graph
+        if (activeGraph === "payment") {
+            reportTitle = `PAYMENT METHOD REPORT (${activeTab.toUpperCase()})`;
+            fileNameBase = "payment_method_report";
+            headers = ["Period", "Mpesa Sales", "Cash Sales", "Total Sales"];
+
+            rows = dataPaymentOverTime.labels.map((label, i) => {
+                const mpesa = dataPaymentOverTime.datasets[0].data[i] || 0;
+                const cash = dataPaymentOverTime.datasets[1].data[i] || 0;
+                return [
+                    label,
+                    mpesa,
+                    cash,
+                    mpesa + cash
+                ];
+            });
+        } else {
+            const isTime = activeGraph === "time";
+            reportTitle = isTime ? "SALES OVER TIME REPORT" : "SALES PER HOUR REPORT";
+            fileNameBase = isTime ? "sales_over_time" : "sales_per_hour";
+            headers = ["Label", "Sales Amount"];
+
+            const data = isTime ? dataSalesOverTime : dataSalesPerHour;
+            rows = data.labels.map((label, i) => [
+                label,
+                data.datasets[0].data[i]
+            ]);
+        }
+
+        // 2. Build Metadata Rows
         const meta = [
-            [`${isTime ? "SALES OVER TIME REPORT" : "SALES PER HOUR REPORT"} - ${formattedDate}`],
+            [reportTitle],
             [`Business Name: ${bizName}`],
             [`Generated On: ${formattedDate} at ${formattedTime}`],
             [`Generated By: ${userAccountName}`],
-            []
+            [`Filter Period: ${activeTab}`],
+            [] // Empty row for spacing
         ];
 
+        // 3. Create Workbook and Worksheet
         const wsData = [...meta, headers, ...rows];
         const worksheet = XLSX.utils.aoa_to_sheet(wsData);
         const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, "Sales");
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Sales Data");
 
-        const fileName = `${isTime ? "sales_over_time" : "sales_per_hour"}_${formattedDate.replace(/\//g, "-")}`;
+        // 4. Trigger Download
+        const fileName = `${fileNameBase}_${formattedDate.replace(/\//g, "-")}`;
         XLSX.writeFile(workbook, `${fileName}.xlsx`);
     };
 
     // PDF Download for Sales
     const downloadSalesPDF = () => {
-        if (!dataSalesOverTime || !dataSalesPerHour) return;
+        // Check if the necessary data exists
+        if (!dataSalesOverTime || !dataSalesPerHour || !dataPaymentOverTime) return;
 
-        const isTime = activeGraph === "time";
-        const data = isTime ? dataSalesOverTime : dataSalesPerHour;
-
-        const headers = ["Label", "Sales"];
-        const rows = data.labels.map((label, i) => [
-            label,
-            data.datasets[0].data[i]
-        ]);
+        let headers = [];
+        let rows = [];
+        let title = "";
+        let fileName = "";
 
         const today = new Date();
         const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
         const formattedTime = today.toLocaleTimeString();
 
-        const title = `${isTime ? "SALES OVER TIME REPORT" : "SALES PER HOUR REPORT"} - ${formattedDate}`;
+        // Determine data based on activeGraph
+        if (activeGraph === "payment") {
+            title = `PAYMENT METHOD REPORT (${activeTab.toUpperCase()})`;
+            headers = ["Period", "Mpesa", "Cash", "Total"];
+
+            // Map through labels and pull data from both datasets
+            rows = dataPaymentOverTime.labels.map((label, i) => {
+                const mpesa = dataPaymentOverTime.datasets[0].data[i] || 0;
+                const cash = dataPaymentOverTime.datasets[1].data[i] || 0;
+                return [
+                    label,
+                    mpesa.toLocaleString(), // Mpesa column
+                    cash.toLocaleString(),  // Cash column
+                    (mpesa + cash).toLocaleString() // Row Total
+                ];
+            });
+            fileName = `payment_method_${formattedDate.replace(/\//g, "-")}`;
+
+        } else {
+            // Original logic for Time and Hour
+            const isTime = activeGraph === "time";
+            const data = isTime ? dataSalesOverTime : dataSalesPerHour;
+
+            headers = ["Label", "Sales"];
+            rows = data.labels.map((label, i) => [
+                label,
+                data.datasets[0].data[i].toLocaleString()
+            ]);
+
+            title = `${isTime ? "SALES OVER TIME REPORT" : "SALES PER HOUR REPORT"} - ${formattedDate}`;
+            fileName = `${isTime ? "sales_over_time" : "sales_per_hour"}_${formattedDate.replace(/\//g, "-")}`;
+        }
+
         const meta = [
             `Business Name: ${bizName}`,
             `Generated On: ${formattedDate} at ${formattedTime}`,
-            `Generated By: ${userAccountName}`
+            `Generated By: ${userAccountName}`,
+            `Filter Mode: ${activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}`
         ];
 
-        const fileName = `${isTime ? "sales_over_time" : "sales_per_hour"}_${formattedDate.replace(/\//g, "-")}`;
+        // Trigger the actual PDF generation utility
         downloadPDF(title, headers, rows, fileName, meta);
     };
-
     // Employee Downloads
     const downloadEmployeeExcel = () => {
         const today = new Date();
@@ -790,7 +936,6 @@ const Reports = () => {
 
 
 
-
     const logs = Object.values(logsData);
 
     /* ===================== FILTER HANDLER ===================== */
@@ -925,7 +1070,7 @@ const Reports = () => {
         const rows = sourceLogs.map((log, i) => [
             i + 1,
             log.deletedBy || log.editedBy || "-",
-             log.itemName || "-",
+            log.itemName || "-",
             log.type?.toUpperCase() || "-",
             log.changes ? log.changes.join("; ") : "-",
             new Date(log.timestamp).toLocaleString()
@@ -951,53 +1096,53 @@ const Reports = () => {
 
     /* ===================== LOGS: PDF ===================== */
 
-const downloadLogsPDF = () => {
-    const today = new Date();
-    const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
-    const formattedTime = today.toLocaleTimeString();
+    const downloadLogsPDF = () => {
+        const today = new Date();
+        const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
+        const formattedTime = today.toLocaleTimeString();
 
-    // Use filtered logs if available
-    const sourceLogs = filteredLogs.length ? filteredLogs : logs;
+        // Use filtered logs if available
+        const sourceLogs = filteredLogs.length ? filteredLogs : logs;
 
-    if (!sourceLogs.length) {
-        alert("No logs to download");
-        return;
-    }
+        if (!sourceLogs.length) {
+            alert("No logs to download");
+            return;
+        }
 
-    // Headers for the PDF
-    const headers = ["#",  "User", "Action", "Item", "Details", "Date & Time"];
+        // Headers for the PDF
+        const headers = ["#", "User", "Action", "Item", "Details", "Date & Time"];
 
-    // Map each log to a row
-  const rows = sourceLogs.map((log, i) => {
-    let itemName = log.itemId;
-    const item = sortedItems.find(it => it.id === log.itemId);
-    if (item) itemName = item.name;
+        // Map each log to a row
+        const rows = sourceLogs.map((log, i) => {
+            let itemName = log.itemId;
+            const item = sortedItems.find(it => it.id === log.itemId);
+            if (item) itemName = item.name;
 
-    // 1. Ensure details is a single string without hidden line breaks
-    const details = log.changes ? log.changes.join(" | ") : "-";
+            // 1. Ensure details is a single string without hidden line breaks
+            const details = log.changes ? log.changes.join(" | ") : "-";
 
-    // 2. Ensure the returned array has exactly 6 elements to match your headers
-    return [
-        (i + 1).toString(),                   // #
-                             // Item
-        (log.deletedBy || log.editedBy || "-"),
-       (log.type?.toUpperCase() || "-"),      // Action
-        itemName,  
-        details,                              // Details
-        new Date(log.timestamp).toLocaleString() // Date & Time
-    ];
-});
-    const title = `SYSTEM ACTIVITY LOGS REPORT - ${formattedDate}`;
-    const meta = [
-        `Business Name: ${bizName}`,
-        `Generated On: ${formattedDate} at ${formattedTime}`,
-        `Generated By: ${userAccountName}`
-    ];
+            // 2. Ensure the returned array has exactly 6 elements to match your headers
+            return [
+                (i + 1).toString(),                   // #
+                // Item
+                (log.deletedBy || log.editedBy || "-"),
+                (log.type?.toUpperCase() || "-"),      // Action
+                itemName,
+                details,                              // Details
+                new Date(log.timestamp).toLocaleString() // Date & Time
+            ];
+        });
+        const title = `SYSTEM ACTIVITY LOGS REPORT - ${formattedDate}`;
+        const meta = [
+            `Business Name: ${bizName}`,
+            `Generated On: ${formattedDate} at ${formattedTime}`,
+            `Generated By: ${userAccountName}`
+        ];
 
-    const fileName = `system_logs_${formattedDate.replace(/\//g, "-")}`;
+        const fileName = `system_logs_${formattedDate.replace(/\//g, "-")}`;
 
-    downloadPDF(title, headers, rows, fileName, meta);
-};
+        downloadPDF(title, headers, rows, fileName, meta);
+    };
 
 
 
@@ -1015,13 +1160,13 @@ const downloadLogsPDF = () => {
 
                 <div className="flex justify-start mb-6">
 
-                    <h3 className="text-lg font-bold text-left">
+                    <h3 className="text-sm sm:text-lg font-bold text-left">
                         Summary Reports
                     </h3>
 
                     <button
                         onClick={DateModalFunBtn}
-                        className={`py-2 px-4 rounded-lg mx-10 text-sm
+                        className={`py-2 px-4 rounded-lg mx-10 text-xs sm:text-sm
     ${theme === "Dark"
                                 ? "bg-blue-800 text-white hover:bg-blue-600"
                                 : "bg-blue-600 text-white hover:bg-blue-800"
@@ -1034,154 +1179,228 @@ const downloadLogsPDF = () => {
                     </div>
                 </div>
 
-
-                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4 mb-4 ">
+                <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
                     {reportData.map(({ label, value, icon, iconColor }) => (
-                        <div key={label} className={` shadow p-5 rounded-xl flex items-center 
-                          ${theme === "Dark"
-                                ? " bg-[#132962]"
-                                : " bg-white "
-                            }`
-                        }
+                        <div
+                            key={label}
+                            className={`shadow p-3 sm:p-4 rounded-xl 
+        flex flex-col sm:flex-row items-center gap-2 sm:gap-3
+        ${theme === "Dark" ? "bg-[#132962]" : "bg-white"}
+      `}
                         >
-                            <div className={`mr-4 ${iconColor}`}>
-                                <span className="left-3 top-1/2 transform -translate-y-1/2 text-white">
+                            {/* Icon */}
+                            <div
+                                className={`flex items-center justify-center 
+          w-8 h-8 sm:w-12 sm:h-12 
+          rounded-full ${iconColor}`}
+                            >
+                                <span className="text-xs sm:text-lg text-white">
                                     {icon}
                                 </span>
                             </div>
 
-                            <div className="ml-10"  >
-                                <h3 className="text-md font-bold">{label}</h3>
-                                <p className="text-xl font-bold">{value}</p>
+                            {/* Text */}
+                            <div className="text-center sm:text-left">
+                                <h3 className="text-xs sm:text-sm font-semibold leading-tight">
+                                    {label}
+                                </h3>
+                                <p className="text-sm sm:text-xl font-bold">
+                                    {value}
+                                </p>
                             </div>
-
                         </div>
                     ))}
                 </div>
 
 
-                {/* Sales Over Time */}
+                {/* SALES & EMPLOYEE ANALYTICS */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
 
-                    <div className={`col-span-2 shadow p-4 rounded-lg ${theme === "Dark" ? "bg-[#132962]" : "bg-white"}`}>
+                    {/* SALES GRAPH */}
+                    <div
+                        className={`md:col-span-2 shadow p-1 sm:p-4 rounded-lg
+      ${theme === "Dark" ? "bg-[#132962]" : "bg-white"}`}
+                    >
 
-                        {/* Toggle Buttons */}
-                        <div className="flex justify-between mb-4">
-                            <div className="flex gap-2">
+                        {/* CONTROLS */}
+                        <div className="flex flex-col gap-3 mb-4 sm:flex-row sm:justify-between sm:items-center">
+
+                            <div className="flex flex-col sm:flex-row gap-2">
+                                <button
+                                    onClick={() => setActiveGraph("payment")}
+                                    className={`w-auto mx-auto sm:w-auto px-4 py-2 rounded-lg font-semibold text-xs sm:text-sm
+            ${activeGraph === "payment"
+                                            ? "bg-blue-600 text-white"
+                                            : "bg-gray-200 text-gray-700"
+                                        }`}
+                                >
+                                    Payment Method
+                                </button>
                                 <button
                                     onClick={() => setActiveGraph("time")}
-                                    className={`px-4 py-2 rounded-lg font-semibold ${activeGraph === "time" ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-700"}`}
+                                    className={`w-auto mx-auto sm:w-auto px-4 py-2 rounded-lg font-semibold text-xs sm:text-sm
+            ${activeGraph === "time"
+                                            ? "bg-blue-600 text-white"
+                                            : "bg-gray-200 text-gray-700"
+                                        }`}
                                 >
                                     Sales Over Time
                                 </button>
+
                                 <button
                                     onClick={() => setActiveGraph("hour")}
-                                    className={`px-4 py-2 rounded-lg font-semibold ${activeGraph === "hour" ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-700"}`}
+                                    className={`w-auto mx-auto sm:w-auto px-4 py-2 rounded-lg font-semibold text-xs sm:text-sm
+            ${activeGraph === "hour"
+                                            ? "bg-blue-600 text-white"
+                                            : "bg-gray-200 text-gray-700"
+                                        }`}
                                 >
                                     Sales Per Hour
                                 </button>
                             </div>
 
-                            {/* Export buttons (PDF/Excel) */}
-                            <div className="relative">
-                                <button
-                                    onClick={() => setOpen((prev) => !prev)}
-                                    className={`text-sm px-4 sm:py-2 py-1 rounded-lg ${theme === "Dark"
-                                        ? "text-white bg-blue-800 hover:bg-blue-600"
-                                        : "bg-blue-600 text-white hover:bg-blue-800"
-                                        }`}
-                                >
-                                    Download ▾
-                                </button>
-
-                                {open && (
-                                    <div
-                                        className={`absolute mt-1 w-32 rounded-lg shadow z-10 ${theme === "Dark" ? "bg-slate-800 text-white" : "bg-white text-black"
+                            <div className="flex justify-center sm:justify-end">
+                                <div className="relative">
+                                    <button
+                                        onClick={() => setOpen(prev => !prev)}
+                                        className={`w-full sm:w-auto text-xs sm:text-sm px-5 py-2 rounded-lg
+              ${theme === "Dark"
+                                                ? "bg-blue-800 text-white hover:bg-blue-600"
+                                                : "bg-blue-600 text-white hover:bg-blue-800"
                                             }`}
                                     >
-                                        {/* Excel Button */}
-                                        <button
-                                            onClick={() => {
-                                                downloadSalesExcel(); // CALL Excel function
-                                                setOpen(false);       // Close dropdown
-                                            }}
-                                            className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
-                                        >
-                                            Excel (.xlsx)
-                                        </button>
+                                        Download ▾
+                                    </button>
 
-                                        {/* PDF Button */}
-                                        <button
-                                            onClick={() => {
-                                                downloadSalesPDF();   // CALL PDF function
-                                                setOpen(false);       // Close dropdown
-                                            }}
-                                            className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
+                                    {open && (
+                                        <div
+                                            className={`absolute right-0 mt-1 w-36 rounded-lg shadow z-10
+                ${theme === "Dark"
+                                                    ? "bg-slate-800 text-white"
+                                                    : "bg-white text-black"
+                                                }`}
                                         >
-                                            PDF (.pdf)
-                                        </button>
-                                    </div>
-                                )}
+                                            <button
+                                                onClick={() => {
+                                                    downloadSalesExcel();
+                                                    setOpen(false);
+                                                }}
+                                                className="block w-full text-left px-3 py-2 text-xs smtext-sm hover:bg-blue-500 hover:text-white"
+                                            >
+                                                Excel (.xlsx)
+                                            </button>
+
+                                            <button
+                                                onClick={() => {
+                                                    downloadSalesPDF();
+                                                    setOpen(false);
+                                                }}
+                                                className="block w-full text-left px-3 py-2 text-xs smtext-sm hover:bg-blue-500 hover:text-white"
+                                            >
+                                                PDF (.pdf)
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
-
-
                         </div>
 
-                        {/* Graphs */}
-                        <div className="p-4 rounded-xl shadow">
-                            {activeGraph === "time" && (
+
+                        {/* GRAPH */}
+                        <div className="sm:p-4 rounded-xl shadow">
+
+                            {activeGraph === "payment" && (
                                 <>
-                                    <h3 className="text-md font-bold mb-2">Sales Over Time</h3>
-                                    <Line data={dataSalesOverTime} />
+                                    <h3 className="text-xs sm:text-md font-bold mb-2">
+                                        Payment Methods
+                                    </h3>
+                                    <div className="h-[300px] sm:h-[380px]">
+                                        <Line
+                                            data={dataPaymentOverTime}
+                                            options={{
+                                                responsive: true,
+                                                maintainAspectRatio: false,
+                                            }}
+                                        />
+                                    </div>
                                 </>
                             )}
+
+                            {activeGraph === "time" && (
+                                <>
+                                    <h3 className="text-xs sm:text-md font-bold mb-2">
+                                        Sales Over Time
+                                    </h3>
+                                    <div className="h-[300px] sm:h-[380px]">
+                                        <Line
+                                            data={dataSalesOverTime}
+                                            options={{
+                                                responsive: true,
+                                                maintainAspectRatio: false,
+                                            }}
+                                        />
+                                    </div>
+                                </>
+                            )}
+
                             {activeGraph === "hour" && (
                                 <>
-                                    <h3 className="text-md font-bold mb-2">Sales Per Hour</h3>
-                                    <Line data={dataSalesPerHour} />
+                                    <h3 className="text-xs sm:text-md font-bold mb-2">
+                                        Sales Per Hour
+                                    </h3>
+                                    <div className="h-[300px] sm:h-[380px]">
+                                        <Line
+                                            data={dataSalesPerHour}
+                                            options={{
+                                                responsive: true,
+                                                maintainAspectRatio: false,
+                                            }}
+                                        />
+                                    </div>
                                 </>
                             )}
                         </div>
                     </div>
 
-                    {/* Employee Sales */}
+                    {/* EMPLOYEE SECTION */}
                     <div
-                        className={`col-span-1 shadow p-4 rounded-xl h-120 ${theme === "Dark" ? "bg-[#132962]" : "bg-white"}`}
+                        className={`shadow p-3 sm:p-4 rounded-xl
+    ${theme === "Dark" ? "bg-[#132962]" : "bg-white"}`}
                     >
-                        {/* Toggle Buttons */}
-                        <div className="flex justify-between mb-4">
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={() => {
-                                        setActiveView("pie");
 
-                                    }
-                                    }
-                                    className={`px-4 py-2 rounded-lg font-semibold ${activeView === "pie" ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-700"
-                                        }`}
-                                >
-                                    Employee Sales
-                                </button>
-                                <button
-                                    onClick={() => {
-                                        setActiveView("table");
-
-                                    }
-                                    }
-                                    className={`px-4 py-2 rounded-lg font-semibold ${activeView === "table" ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-700"
-                                        }`}
-                                >
-                                    Employee Performance
-                                </button>
-                            </div>
-
-                        </div>
-                        <div className="relative mb-4">
+                        {/* TOGGLES */}
+                        <div className="flex justify-center gap-2 mb-4 flex-wrap">
                             <button
-                                onClick={() => setOpenEmp((prev) => !prev)}
-                                className={`text-sm px-4 sm:py-2 py-1 rounded-lg ${theme === "Dark"
-                                    ? "text-white bg-blue-800 hover:bg-blue-600"
-                                    : "bg-blue-600 text-white hover:bg-blue-800"
+                                onClick={() => setActiveView("pie")}
+                                className={`px-4 py-2 rounded-lg font-semibold text-xs sm:text-sm
+        ${activeView === "pie"
+                                        ? "bg-blue-600 text-white"
+                                        : "bg-gray-200 text-gray-700"
+                                    }`}
+                            >
+                                Employee Sales
+                            </button>
+
+                            <button
+                                onClick={() => setActiveView("table")}
+                                className={`px-4 py-2 rounded-lg font-semibold text-xs sm:text-sm
+        ${activeView === "table"
+                                        ? "bg-blue-600 text-white"
+                                        : "bg-gray-200 text-gray-700"
+                                    }`}
+                            >
+                                Performance
+                            </button>
+                        </div>
+
+                        {/* DOWNLOAD (CENTERED) */}
+                        <div className="relative flex justify-center mb-4">
+                            <button
+                                onClick={() => setOpenEmp(prev => !prev)}
+                                className={`text-xs sm:text-sm px-5 py-2 rounded-lg
+        ${theme === "Dark"
+                                        ? "bg-blue-800 text-white hover:bg-blue-600"
+                                        : "bg-blue-600 text-white hover:bg-blue-800"
                                     }`}
                             >
                                 Download ▾
@@ -1189,29 +1408,29 @@ const downloadLogsPDF = () => {
 
                             {openEmp && (
                                 <div
-                                    className={`absolute mt-1 w-32 rounded-lg shadow z-10 ${theme === "Dark"
-                                        ? "bg-slate-800 text-white"
-                                        : "bg-white text-black"
+                                    className={`absolute top-full mt-1 left-1/2 -translate-x-1/2
+          w-36 rounded-lg shadow z-10
+          ${theme === "Dark"
+                                            ? "bg-slate-800 text-white"
+                                            : "bg-white text-black"
                                         }`}
                                 >
                                     <button
                                         onClick={() => {
-
-                                            setOpenEmp(false);
                                             downloadEmployeeExcel();
+                                            setOpenEmp(false);
                                         }}
-                                        className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
+                                        className="block w-full text-left px-3 py-2 text-xs sm:text-sm hover:bg-blue-500 hover:text-white"
                                     >
                                         Excel (.xlsx)
                                     </button>
 
                                     <button
                                         onClick={() => {
-
-                                            setOpenEmp(false);
                                             downloadEmployeePDF();
+                                            setOpenEmp(false);
                                         }}
-                                        className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
+                                        className="block w-full text-left px-3 py-2 text-xs sm:text-sm hover:bg-blue-500 hover:text-white"
                                     >
                                         PDF (.pdf)
                                     </button>
@@ -1219,18 +1438,30 @@ const downloadLogsPDF = () => {
                             )}
                         </div>
 
-
-                        {/* Conditional Views */}
+                        {/* PIE */}
                         {activeView === "pie" && (
-                            <div style={{ height: 300 }}>
-                                <h3 className="text-md font-bold mb-4">Employee Sales</h3>
-                                <Pie data={dataEmployeeSales} />
-                            </div>
+                            <>
+                                <h3 className="text-xs sm:text-md font-bold mb-2 text-center">
+                                    Employee Sales
+                                </h3>
+                                <div className="h-[260px] sm:h-[300px]">
+                                    <Pie
+                                        data={dataEmployeeSales}
+                                        options={{
+                                            responsive: true,
+                                            maintainAspectRatio: false,
+                                        }}
+                                    />
+                                </div>
+                            </>
                         )}
 
+                        {/* TABLE */}
                         {activeView === "table" && (
-                            <div className="p-4 rounded-xl shadow overflow-x-auto">
-                                <h3 className="font-semibold mb-2">Cashier Performance</h3>
+                            <div className="p-3 rounded-xl shadow overflow-x-auto">
+                                <h3 className="font-semibold mb-2 text-center">
+                                    Cashier Performance
+                                </h3>
                                 <table className="min-w-full text-sm">
                                     <thead>
                                         <tr className="border-b">
@@ -1240,11 +1471,13 @@ const downloadLogsPDF = () => {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {Object.keys(employeeTransactions).map((emp) => (
+                                        {Object.keys(employeeTransactions).map(emp => (
                                             <tr key={emp} className="border-b">
                                                 <td className="p-2">{emp}</td>
                                                 <td className="p-2">{employeeTransactions[emp]}</td>
-                                                <td className="p-2">KES {employeeAvgSale[emp]?.toFixed(2)}</td>
+                                                <td className="p-2">
+                                                    KES {employeeAvgSale[emp]?.toFixed(2)}
+                                                </td>
                                             </tr>
                                         ))}
                                     </tbody>
@@ -1252,73 +1485,78 @@ const downloadLogsPDF = () => {
                             </div>
                         )}
                     </div>
+
                 </div>
+
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
 
                     {/* Sales by Categories */}
-                    <div className={`shadow p-4 rounded-xl
-                           ${theme === "Dark"
-                            ? " bg-[#132962]"
-                            : " bg-white "
-                        }`}
+                    <div
+                        className={`shadow sm:p-4  p-2 rounded-xl
+    ${theme === "Dark" ? "bg-[#132962]" : "bg-white"}`}
                     >
                         <div>
-                            <h3 className="text-md mb-4 flex justify-between items-center">
-                                <span className=" font-bold">Sales by Categories</span>
+                            <h3 className="text-sm sm:text-md mb-4 flex justify-between items-center">
+                                <span className="font-bold">Sales by Categories</span>
 
-                                {/* Right side: toggle + download */}
-                                <div className="flex items-center gap-2">
-
-
-                                    {/* Download Button */}
-                                    <div className="relative">
-                                        <button
-                                            onClick={() => setOpenCat((prev) => !prev)}
-                                            className={`text-sm px-4 sm:py-2 py-1 rounded-lg ${theme === "Dark"
-                                                ? "text-white bg-blue-800 hover:bg-blue-600"
+                                {/* Download */}
+                                <div className="relative">
+                                    <button
+                                        onClick={() => setOpenCat(prev => !prev)}
+                                        className={`text-xs sm:text-sm px-2 py-2 rounded-lg
+            ${theme === "Dark"
+                                                ? "bg-blue-800 text-white hover:bg-blue-600"
                                                 : "bg-blue-600 text-white hover:bg-blue-800"
+                                            }`}
+                                    >
+                                        Download ▾
+                                    </button>
+
+                                    {openCat && (
+                                        <div
+                                            className={`absolute right-0 mt-1 w-32 rounded-lg shadow z-10
+              ${theme === "Dark"
+                                                    ? "bg-slate-800 text-white"
+                                                    : "bg-white text-black"
                                                 }`}
                                         >
-                                            Download ▾
-                                        </button>
-
-                                        {openCat && (
-                                            <div
-                                                className={`absolute right-0 mt-1 w-32 rounded-lg shadow z-10 ${theme === "Dark" ? "bg-slate-800 text-white" : "bg-white text-black"
-                                                    }`}
+                                            <button
+                                                onClick={() => {
+                                                    setOpenCat(false);
+                                                    downloadCategoriesExcel();
+                                                }}
+                                                className="block w-full text-left px-3 py-2 text-xs sm:text-sm hover:bg-blue-500 hover:text-white"
                                             >
-                                                <button
-                                                    onClick={() => {
-                                                        setOpenCat(false);
-                                                        downloadCategoriesExcel();
-                                                    }}
-                                                    className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
-                                                >
-                                                    Excel (.xlsx)
-                                                </button>
-                                                <button
-                                                    onClick={() => {
-                                                        setOpenCat(false);
-                                                        downloadCategoriesPDF();
-                                                    }}
-                                                    className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
-                                                >
-                                                    PDF (.pdf)
-                                                </button>
-                                            </div>
-                                        )}
-                                    </div>
+                                                Excel (.xlsx)
+                                            </button>
 
-
+                                            <button
+                                                onClick={() => {
+                                                    setOpenCat(false);
+                                                    downloadCategoriesPDF();
+                                                }}
+                                                className="block w-full text-left px-3 py-2 text-xs sm:text-sm hover:bg-blue-500 hover:text-white"
+                                            >
+                                                PDF (.pdf)
+                                            </button>
+                                        </div>
+                                    )}
                                 </div>
                             </h3>
                         </div>
 
-
-                        <Bar data={dataCategories} />
+                        {/* GRAPH */}
+                        <div className="h-[300px] sm:h-[300px]">
+                            <Bar
+                                data={dataCategories}
+                                options={{
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                }}
+                            />
+                        </div>
                     </div>
-
 
                     {/* Sales by items */}
                     <div
@@ -1327,11 +1565,11 @@ const downloadLogsPDF = () => {
                     >
                         {/* Title and buttons */}
                         <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-md font-bold mb-0">Items Stats</h3>
+                            <h3 className="text-sm sm:text-md font-bold mb-0">Items Stats</h3>
                             <div className="relative ">
                                 <button
                                     onClick={() => setOpenItem((prev) => !prev)}
-                                    className={`text-sm px-4 sm:py-2 py-1 rounded-lg ${theme === "Dark"
+                                    className={`text-xs sm:text-sm px-4 sm:py-2 py-1 rounded-lg ${theme === "Dark"
                                         ? "text-white bg-blue-800 hover:bg-blue-600"
                                         : "bg-blue-600 text-white hover:bg-blue-800"
                                         }`}
@@ -1351,7 +1589,7 @@ const downloadLogsPDF = () => {
                                                 setOpenItem(false);
                                                 downloadItemsExcel();
                                             }}
-                                            className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
+                                            className="block w-full text-left px-3 py-2 text-xs sm:text-sm hover:bg-blue-500 hover:text-white"
                                         >
                                             Excel (.xlsx)
                                         </button>
@@ -1361,7 +1599,7 @@ const downloadLogsPDF = () => {
                                                 setOpenItem(false);
                                                 downloadItemsPDF();
                                             }}
-                                            className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
+                                            className="block w-full text-left px-3 py-2 text-xs sm:text-sm hover:bg-blue-500 hover:text-white"
                                         >
                                             PDF (.pdf)
                                         </button>
@@ -1375,24 +1613,24 @@ const downloadLogsPDF = () => {
                                 <thead className={`${theme === "Dark" ? "bg-blue-800" : "bg-blue-600 text-white"}`}>
                                     <tr>
                                         <th
-                                            className={`border px-4 py-1 text-md ${theme === "Dark" ? "border-blue-800" : "border-gray-300"}`}
+                                            className={`border px-4 py-1 text-xs sm:text-md ${theme === "Dark" ? "border-blue-800" : "border-gray-300"}`}
                                         >
                                             #
                                         </th>
                                         <th
-                                            className={`border px-2 py-1 text-md cursor-pointer ${theme === "Dark" ? "border-blue-800" : "border-gray-300"}`}
+                                            className={`border px-2 py-1 text-xs sm:text-md cursor-pointer ${theme === "Dark" ? "border-blue-800" : "border-gray-300"}`}
                                             onClick={() => handleSort("name")}
                                         >
                                             Item {sortConfig.key === "name" && (sortConfig.direction === "asc" ? "↑" : "↓")}
                                         </th>
                                         <th
-                                            className={`border px-2 py-1 text-md cursor-pointer ${theme === "Dark" ? "border-blue-800" : "border-gray-300"}`}
+                                            className={`border px-2 py-1 text-xs sm:text-md cursor-pointer ${theme === "Dark" ? "border-blue-800" : "border-gray-300"}`}
                                             onClick={() => handleSort("stock")}
                                         >
                                             Quantity {sortConfig.key === "stock" && (sortConfig.direction === "asc" ? "↑" : "↓")}
                                         </th>
                                         <th
-                                            className={`border px-2 py-1 text-md cursor-pointer ${theme === "Dark" ? "border-blue-800" : "border-gray-300"}`}
+                                            className={`border px-2 py-1 text-xs sm:text-md cursor-pointer ${theme === "Dark" ? "border-blue-800" : "border-gray-300"}`}
                                             onClick={() => handleSort("totalSales")}
                                         >
                                             Sales (KES) {sortConfig.key === "totalSales" && (sortConfig.direction === "asc" ? "↑" : "↓")}
@@ -1403,16 +1641,16 @@ const downloadLogsPDF = () => {
                                     {sortedItems.map((item, index) => (
                                         <tr
                                             key={index}
-                                            className={`text-sm ${theme === "Dark" ? "hover:bg-blue-100 hover:text-black" : "bg-white border hover:bg-blue-100"}`}
+                                            className={`text-xs sm:text-sm ${theme === "Dark" ? "hover:bg-blue-100 hover:text-black" : "bg-white border hover:bg-blue-100"}`}
                                         >
-                                            <td className={`px-4 text-center py-2 ${theme === "Dark" ? "border-blue-800" : "border-gray-300 border"}`}>{index + 1}</td>
-                                            <td className={`p-2 text-center text-sm ${theme === "Dark" ? "border-blue-800" : "border-gray-300 border"}`}>
+                                            <td className={`px-4 text-center py-2  text-xs sm:text-sm ${theme === "Dark" ? "border-blue-800" : "border-gray-300 border"}`}>{index + 1}</td>
+                                            <td className={`p-2 text-center text-xs sm:text-sm ${theme === "Dark" ? "border-blue-800" : "border-gray-300 border"}`}>
                                                 {item.name || "N/A"}
                                             </td>
-                                            <td className={`p-2 text-center text-sm ${theme === "Dark" ? "border-blue-800" : "border-gray-300 border"}`}>
+                                            <td className={`p-2 text-center text-xs sm:text-sm ${theme === "Dark" ? "border-blue-800" : "border-gray-300 border"}`}>
                                                 {item.stock || 0}
                                             </td>
-                                            <td className={`p-2 text-center text-sm ${theme === "Dark" ? "border-blue-800" : "border-gray-300 border"}`}>
+                                            <td className={`p-2 text-center text-xs sm:text-sm ${theme === "Dark" ? "border-blue-800" : "border-gray-300 border"}`}>
                                                 {(item.totalSales || 0).toFixed(2)}
                                             </td>
                                         </tr>
@@ -1423,13 +1661,13 @@ const downloadLogsPDF = () => {
 
                             </table>
                             <p
-                                className={`mt-4 pt-2 text-base font-medium text-right border-t
+                                className={`mt-4 pt-2 text-sm sm:text-base font-medium text-right border-t
     ${theme === "Dark"
                                         ? "text-gray-200 border-gray-700"
                                         : "text-gray-800 border-gray-300"
                                     }`}
                             >
-                                Total Sales: <span className="font-semibold text-lg">KES {totalSales?.toLocaleString() || 0}</span>
+                                Total Sales: <span className="font-semibold text-sm sm:text-lg">KES {totalSales?.toLocaleString() || 0}</span>
                             </p>
 
 
@@ -1437,6 +1675,7 @@ const downloadLogsPDF = () => {
                         </div>
 
                     </div>
+
                 </div>
 
 
@@ -1445,13 +1684,13 @@ const downloadLogsPDF = () => {
 
                     <div className="flex items-center justify-between mb-4">
                         {/* Title */}
-                        <h3 className="text-md font-bold mb-0">Inventory Activity Logs</h3>
+                        <h3 className="text-xs sm:text-sm font-bold mb-0">Inventory Activity Logs</h3>
 
                         {/* Download Button */}
                         <div className="relative">
                             <button
                                 onClick={() => setOpenLog((prev) => !prev)}
-                                className={`text-sm px-4 py-1 sm:py-2 rounded-lg ${theme === "Dark"
+                                className={`text-xs sm:text-sm px-4 py-1 sm:py-2 rounded-lg ${theme === "Dark"
                                     ? "text-white bg-blue-800 hover:bg-blue-600"
                                     : "bg-blue-600 text-white hover:bg-blue-800"
                                     }`}
@@ -1461,14 +1700,14 @@ const downloadLogsPDF = () => {
 
                             {openLog && (
                                 <div
-                                    className={`absolute right-0 mt-1 w-32 rounded-lg shadow z-10 ${theme === "Dark" ? "bg-slate-800 text-white" : "bg-white text-black"}`}
+                                    className={`absolute right-0 mt-1 w-32 rounded-lg shadow z-10 text-xs sm:text-base ${theme === "Dark" ? "bg-slate-800 text-white" : "bg-white text-black"}`}
                                 >
                                     <button
                                         onClick={() => {
                                             setOpenLog(false);
                                             downloadLogsExcel();
                                         }}
-                                        className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
+                                        className="block w-full text-left px-3 py-2 text-xs sm:text-sm hover:bg-blue-500 hover:text-white"
                                     >
                                         Excel (.xlsx)
                                     </button>
@@ -1477,7 +1716,7 @@ const downloadLogsPDF = () => {
                                             setOpenLog(false);
                                             downloadLogsPDF();
                                         }}
-                                        className="block w-full text-left px-3 py-2 text-sm hover:bg-blue-500 hover:text-white"
+                                        className="block w-full text-left px-3 py-2 text-xs sm:text-sm hover:bg-blue-500 hover:text-white"
                                     >
                                         PDF (.pdf)
                                     </button>
@@ -1492,49 +1731,77 @@ const downloadLogsPDF = () => {
                             <table className="w-full table-auto min-w-[600px] border-collapse">
                                 <thead className={`${theme === "Dark" ? "bg-blue-800 text-white" : "bg-blue-600 text-white"}`}>
                                     <tr>
-                                        <th className={`border px-2 py-1 text-sm w-10 ${theme === "Dark" ? "border-blue-700" : "border-gray-300"}`}>#</th>
-                                        <th className={`border px-2 py-1 text-sm w-30 ${theme === "Dark" ? "border-blue-700" : "border-gray-300"}`}>User</th>
-                                        <th className={`border px-2 py-1 text-sm w-20 ${theme === "Dark" ? "border-blue-700" : "border-gray-300"}`}>Action</th>
-                                        <th className={`border px-2 py-1 text-sm w-50 ${theme === "Dark" ? "border-blue-700" : "border-gray-300"}`}>Item Name</th>
-                                        <th className={`border px-2 py-1 text-sm max-w-[200px] ${theme === "Dark" ? "border-blue-700" : "border-gray-300"}`}>Details</th>
-                                        <th className={`border px-2 py-1 text-sm w-30 ${theme === "Dark" ? "border-blue-700" : "border-gray-300"}`}>Timestamp</th>
+                                        <th className={`border px-2 py-1 text-xs sm:text-sm w-10 ${theme === "Dark" ? "border-blue-700" : "border-gray-300"}`}>#</th>
+                                        <th className={`border px-2 py-1 text-xs sm:text-sm w-30 ${theme === "Dark" ? "border-blue-700" : "border-gray-300"}`}>User</th>
+                                        <th className={`border px-2 py-1 text-xs sm:text-sm w-20 ${theme === "Dark" ? "border-blue-700" : "border-gray-300"}`}>Action</th>
+                                        <th className={`border px-2 py-1 text-xs sm:text-sm w-50 ${theme === "Dark" ? "border-blue-700" : "border-gray-300"}`}>Item Name</th>
+                                        <th className={`border px-2 py-1 text-xs sm:text-sm max-w-[200px] ${theme === "Dark" ? "border-blue-700" : "border-gray-300"}`}>Details</th>
+                                        <th className={`border px-2 py-1 text-xs sm:text-sm w-30 ${theme === "Dark" ? "border-blue-700" : "border-gray-300"}`}>Timestamp</th>
                                     </tr>
                                 </thead>
+
                                 <tbody>
                                     {filteredLogs && Object.entries(filteredLogs).reverse().map(([key, log], index) => (
                                         <tr
                                             key={key}
                                             className={`text-xs ${theme === "Dark" ? "hover:bg-blue-100 hover:text-black text-white" : "bg-white border hover:bg-blue-100 text-black"}`}
                                         >
-                                            <td className={`px-2 text-center py-2 ${theme === "Dark" ? "border-blue-900" : "border-gray-300 border"}`}>{index + 1}</td>
-                                            <td className={`p-2 text-center break-words ${theme === "Dark" ? "border-blue-900" : "border-gray-300 border"}`}>
-                                                {log.editedBy || log.deletedBy || "System"}
+                                            {/* Index */}
+                                            <td className={`px-2 text-center py-2 text-xs sm:text-sm ${theme === "Dark" ? "border-blue-900" : "border-gray-300 border"}`}>
+                                                {index + 1}
                                             </td>
-                                            <td className={`p-2 text-center ${theme === "Dark" ? "border-blue-900" : "border-gray-300 border"}`}>
-                                                <span className={`font-bold uppercase ${log.type === 'delete' ? 'text-red-500' : 'text-green-600'}`}>{log.type}</span>
+
+                                            {/* User */}
+                                            <td className={`p-2 text-center break-words text-xs sm:text-sm ${theme === "Dark" ? "border-blue-900" : "border-gray-300 border"}`}>
+                                                {log.editedBy || log.deletedBy || log.addedBy || "System"}
                                             </td>
-                                            <td className={`p-2 text-center break-all ${theme === "Dark" ? "border-blue-900" : "border-gray-300 border"}`}>
+
+                                            {/* Type */}
+                                            <td className={`p-2 text-center text-xs sm:text-sm ${theme === "Dark" ? "border-blue-900" : "border-gray-300 border"}`}>
+                                                <span className={`font-bold uppercase ${log.type === 'delete' ? 'text-red-500' :
+                                                    log.type === 'edit' ? 'text-blue-600' :
+                                                        log.type === 'add' ? 'text-green-600' : 'text-gray-600'
+                                                    }`}>
+                                                    {log.type}
+                                                </span>
+                                            </td>
+
+                                            {/* Item Name */}
+                                            <td className={`p-2 text-center break-all text-xs sm:text-sm ${theme === "Dark" ? "border-blue-900" : "border-gray-300 border"}`}>
                                                 {log.itemName || "N/A"}
                                             </td>
-                                            <td className={`p-2 text-left leading-normal whitespace-normal break-words max-h-24 overflow-auto ${theme === "Dark" ? "border-blue-900" : "border-gray-300 border"}`}>
-                                                {log.changes ? (
+
+                                            {/* Details / Changes */}
+                                            <td className={`p-2 text-left leading-normal whitespace-normal break-words max-h-24 overflow-auto text-xs sm:text-sm ${theme === "Dark" ? "border-blue-900" : "border-gray-300 border"}`}>
+                                                {log.type === 'edit' && log.changes ? (
                                                     <ul className="list-disc list-inside">
                                                         {log.changes.slice(0, 5).map((change, i) => (
                                                             <li key={i} className="mb-1">{change}</li>
                                                         ))}
                                                         {log.changes.length > 5 && <li className="italic text-gray-400">...more</li>}
                                                     </ul>
+                                                ) : log.type === 'add' && log.details ? (
+                                                    <ul className="list-disc list-inside">
+                                                        {Object.entries(log.details).map(([key, value], i) => (
+                                                            <li key={i} className="mb-1">{key}: {value}</li>
+                                                        ))}
+                                                    </ul>
+                                                ) : log.type === 'delete' ? (
+                                                    <span className="italic text-red-400 text-xs sm:text-sm">Item was Deleted</span>
                                                 ) : (
-                                                    <span className="italic text-red-400">Item was Deleted </span>
+                                                    <span className="italic text-gray-400 text-xs sm:text-sm">No details available</span>
                                                 )}
                                             </td>
-                                            <td className={`p-2 text-center whitespace-normal ${theme === "Dark" ? "border-blue-900" : "border-gray-300 border"}`}>
+
+                                            {/* Timestamp */}
+                                            <td className={`p-2 text-center whitespace-normal text-xs sm:text-sm ${theme === "Dark" ? "border-blue-900" : "border-gray-300 border"}`}>
                                                 <div>{new Date(log.timestamp).toLocaleDateString()}</div>
                                                 <div className="opacity-70">{new Date(log.timestamp).toLocaleTimeString()}</div>
                                             </td>
                                         </tr>
                                     ))}
                                 </tbody>
+
                             </table>
                         </div>
                     </div>
@@ -1544,37 +1811,37 @@ const downloadLogsPDF = () => {
             {/**Date Modal */}
             {dateModal && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-80">
-                    <div className={` p-6 rounded-xl shadow w-96 
+                    <div className={` p-6 rounded-xl shadow w-96  mx-4
                         ${theme === "Dark"
                             ? " bg-[#171941] "
                             : " bg-white "
                         }`
                     }>
 
-                        <h2 className="text-xl font-bold text-center mb-4">Select Date Range</h2>
+                        <h2 className="text-md sm:text-xl font-bold text-center mb-4">Select Date Range</h2>
 
                         <div className="flex justify-between mb-4 border-b">
                             <button
                                 onClick={() => setActiveTab("day")}
-                                className={`py-2 px-4 ${activeTab === "day" ? "border-b-2 border-blue-500 text-blue-500 font-bold" : "text-gray-500"}`}
+                                className={`py-2 px-4 text-sm sm:text-base ${activeTab === "day" ? "border-b-2 border-blue-500 text-blue-500 font-bold" : "text-gray-500"}`}
                             >
                                 Day
                             </button>
                             <button
                                 onClick={() => setActiveTab("week")}
-                                className={`py-2 px-4 ${activeTab === "week" ? "border-b-2 border-blue-500 text-blue-500 font-bold" : "text-gray-500"}`}
+                                className={`py-2 px-4  text-sm sm:text-base ${activeTab === "week" ? "border-b-2 border-blue-500 text-blue-500 font-bold" : "text-gray-500"}`}
                             >
                                 Week
                             </button>
                             <button
                                 onClick={() => setActiveTab("month")}
-                                className={`py-2 px-4 ${activeTab === "month" ? "border-b-2 border-blue-500 text-blue-500 font-bold" : "text-gray-500"}`}
+                                className={`py-2 px-4  text-sm sm:text-base ${activeTab === "month" ? "border-b-2 border-blue-500 text-blue-500 font-bold" : "text-gray-500"}`}
                             >
                                 Month
                             </button>
                             <button
                                 onClick={() => setActiveTab("year")}
-                                className={`py-2 px-4 ${activeTab === "year" ? "border-b-2 border-blue-500 text-blue-500 font-bold" : "text-gray-500"}`}
+                                className={`py-2 px-4  text-sm sm:text-base ${activeTab === "year" ? "border-b-2 border-blue-500 text-blue-500 font-bold" : "text-gray-500"}`}
                             >
                                 Year
                             </button>
@@ -1583,8 +1850,8 @@ const downloadLogsPDF = () => {
                         {/* Content for Each Tab */}
                         {activeTab === "day" && (
                             <div className="mb-4">
-                                <label className={`block text-sm font-medium mb-2  
-                                 ${theme === "Dark"
+                                <label className={`block  text-xs sm:text-sm font-medium mb-2   
+                                 ${theme === "Dark "
                                         ? "text-white"
                                         : " text-black  "
                                     }`}
@@ -1593,14 +1860,14 @@ const downloadLogsPDF = () => {
                                     type="date"
                                     value={selectedDate}
                                     onChange={(e) => setSelectedDate(e.target.value)}
-                                    className="w-full px-4 py-2 border rounded focus:ring-2   focus:outline-none text-black"
+                                    className="w-full px-4 py-2 border rounded focus:ring-2   focus:outline-none text-black text-sm sm:text-base "
                                 />
                             </div>
                         )}
 
                         {activeTab === "week" && (
                             <div className="mb-4">
-                                <label className={`block text-sm font-medium  mb-2
+                                <label className={`block text-xs sm:text-sm font-medium  mb-2
                                    ${theme === "Dark"
                                         ? "text-white"
                                         : " text-black  "
@@ -1617,7 +1884,7 @@ const downloadLogsPDF = () => {
 
                         {activeTab === "month" && (
                             <div className="mb-4">
-                                <label className={`block text-sm font-medium  mb-2
+                                <label className={`block text-xs sm:text-sm font-medium  mb-2
                                    ${theme === "Dark"
                                         ? "text-white"
                                         : " text-black  "
@@ -1634,7 +1901,7 @@ const downloadLogsPDF = () => {
 
                         {activeTab === "year" && (
                             <div className="mb-4">
-                                <label className={`block text-sm font-medium text-gray-700 mb-2
+                                <label className={`block text-xs sm:text-sm font-medium text-gray-700 mb-2
                                    ${theme === "Dark"
                                         ? "text-white"
                                         : " text-black  "
@@ -1661,7 +1928,7 @@ const downloadLogsPDF = () => {
 
                                     handleLogsFilter();
                                 }}
-                                className={` text-white px-4 py-2 rounded  mt-4 
+                                className={` text-white px-4 py-2 rounded  mt-4  text-xs sm:text-base
                                 
                               ${theme === "Dark"
                                         ? "bg-green-800  hover:bg-green-600"
@@ -1672,7 +1939,7 @@ const downloadLogsPDF = () => {
                             </button>
                             <button
                                 onClick={DateModalFun}
-                                className={` text-white px-4 py-2 rounded mt-4
+                                className={` text-white px-4 py-2 rounded mt-4 text-xs sm:text-base
                                   ${theme === "Dark"
                                         ? "bg-red-800  hover:bg-red-600"
                                         : "bg-red-600  hover:bg-red-800 "
